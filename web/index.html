@@ -19,13 +19,13 @@
          1. TITLE / SPLASH SCREEN (Figma Frame 1000007196)
          ==================================================================== -->
     <section id="screen-title" class="screen active">
-      <img src="assets/figma/bg_title.png" alt="Hutan Background" class="title-bg-img">
+      <img src="assets/figma/Background Opening.png" alt="Hutan Background" class="title-bg-img">
       
       <div id="title-content" class="title-content-wrapper">
         <div class="title-logo-container">
-          <img src="assets/figma/logo_care.svg" alt="CARE Logo - Cegah Api, Rawat Ekosistem">
+          <img src="assets/figma/Logo CARE.png" alt="CARE Logo - Cegah Api, Rawat Ekosistem">
         </div>
-        <h1 class="title-start-text">KLIK UNTUK MULAI</h1>
+        <img src="assets/figma/KLIK UNTUK MULAI.png" alt="KLIK UNTUK MULAI" class="title-start-img" style="max-width: 480px; width: 80%; margin: 20px auto; display: block; cursor: pointer;">
         <p class="title-start-subtext">Klik di mana saja untuk memulai petualangan</p>
       </div>
     </section>
@@ -34,10 +34,12 @@
          2. PROLOGUE STORY SCREEN (Figma Frame 1000007197 - 1000007211)
          ==================================================================== -->
     <section id="screen-story" class="screen">
-      <img src="assets/figma/bg_story.png" alt="Story Background" class="story-bg-img">
+      <img src="assets/figma/Background Opening.png" alt="Story Background" class="story-bg-img">
 
       <!-- Skip Button Capsule -->
-      <button id="btn-story-skip" class="story-skip-btn">SKIP</button>
+      <button id="btn-story-skip" class="story-skip-btn" style="background: none; border: none; padding: 0;">
+        <img src="assets/figma/Tombol Skip.png" alt="SKIP" style="height: 48px;">
+      </button>
 
       <!-- Dialogue Box Container -->
       <div id="story-container" class="story-dialogue-container">
@@ -66,15 +68,11 @@
     <!-- ====================================================================
          3. LEVEL SELECTION SCREEN (Figma Frame 1000007219)
          ==================================================================== -->
-    <section id="screen-levels" class="screen">
-      <div class="levels-bg-gradient"></div>
-      <img src="assets/figma/leaf_decor_1.svg" alt="" class="levels-leaf-decor levels-leaf-left">
-      <img src="assets/figma/leaf_decor_2.svg" alt="" class="levels-leaf-decor levels-leaf-right">
-
+    <section id="screen-levels" class="screen" style="background: url('assets/figma/Background Level.png') center/cover no-repeat;">
       <!-- Navigation Header -->
       <header class="levels-header">
-        <button id="btn-levels-back" class="levels-back-btn" title="Kembali ke Judul">
-          <img src="assets/figma/btn_back.svg" alt="Kembali">
+        <button id="btn-levels-back" class="levels-back-btn" title="Kembali ke Judul" style="background: none; border: none; padding: 0;">
+          <img src="assets/figma/Tombol Back.png" alt="Kembali" style="height: 48px;">
         </button>
         <h2 class="levels-title">Pilih Levelmu!</h2>
         <div style="width: 50px;"></div> <!-- Spacer for balance -->
@@ -85,35 +83,17 @@
         
         <!-- Level 1: Orangutan (Unlocked) -->
         <div class="level-card level-card-orangutan" data-level="1">
-          <img src="assets/animals/orangutan.png" alt="Orangutan" class="level-card-art">
-          <div class="level-card-shadow"></div>
-          <span class="level-card-label">Selamatkan Orangutan!</span>
+          <img src="assets/figma/Level 1.png" alt="Level 1: Selamatkan Orangutan!" class="level-card-art">
         </div>
 
         <!-- Level 2: Gajah Asia (Locked initially) -->
         <div class="level-card level-card-gajah locked" data-level="2">
-          <img src="assets/animals/gajah_asia.png" alt="Gajah Asia" class="level-card-art">
-          <div class="level-card-shadow"></div>
-          <span class="level-card-label">Selamatkan Gajah Asia!</span>
-          
-          <div class="level-card-lock-overlay">
-            <div class="level-card-lock-badge">
-              <img src="assets/figma/icon_lock.svg" alt="Locked">
-            </div>
-          </div>
+          <img src="assets/figma/(LOCKED) Level 2.png" alt="Level 2: Selamatkan Gajah Asia!" class="level-card-art">
         </div>
 
         <!-- Level 3: Dr. Sawit Man (Locked initially) -->
         <div class="level-card level-card-sawit locked" data-level="3">
-          <img src="assets/characters/doctor_sawit_man.png" alt="Dr. Sawit Man" class="level-card-art">
-          <div class="level-card-shadow"></div>
-          <span class="level-card-label">Kalahkan Dr. Sawit Man!</span>
-          
-          <div class="level-card-lock-overlay">
-            <div class="level-card-lock-badge">
-              <img src="assets/figma/icon_lock.svg" alt="Locked">
-            </div>
-          </div>
+          <img src="assets/figma/(LOCKED) Level 3.png" alt="Level 3: Kalahkan Dr. Sawit Man!" class="level-card-art">
         </div>
 
       </div>

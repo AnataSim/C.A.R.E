@@ -270,14 +270,18 @@ class CareGame {
     this.levelCards.forEach((card) => {
       const levelId = parseInt(card.dataset.level);
       const isUnlocked = this.unlockedLevels.includes(levelId);
-      const lockOverlay = card.querySelector(".level-card-lock-overlay");
-
+      const img = card.querySelector("img");
+      if (levelId === 1) {
+        if (img) img.src = "assets/figma/Level 1.png";
+      } else if (levelId === 2) {
+        if (img) img.src = isUnlocked ? "assets/figma/Level 2.png" : "assets/figma/(LOCKED) Level 2.png";
+      } else if (levelId === 3) {
+        if (img) img.src = isUnlocked ? "assets/figma/Level 3.png" : "assets/figma/(LOCKED) Level 3.png";
+      }
       if (isUnlocked) {
         card.classList.remove("locked");
-        if (lockOverlay) lockOverlay.style.display = "none";
       } else {
         card.classList.add("locked");
-        if (lockOverlay) lockOverlay.style.display = "flex";
       }
     });
   }
@@ -433,7 +437,7 @@ class CareGame {
 
         const tileEl = document.createElement("div");
         tileEl.className = `tile ${tileType.class}`;
-        tileEl.textContent = tileType.icon;
+        tileEl.textContent = "";
         tileEl.dataset.row = r;
         tileEl.dataset.col = c;
 
@@ -511,7 +515,7 @@ class CareGame {
       for (let c = 0; c < this.gridSize; c++) {
         const tileData = this.board[r][c];
         tileData.el.className = `tile ${tileData.type.class}`;
-        tileData.el.textContent = tileData.type.icon;
+        tileData.el.textContent = "";
       }
     }
   }

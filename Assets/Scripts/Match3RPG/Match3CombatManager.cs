@@ -560,50 +560,28 @@ namespace CARE.Gameplay
             currentTileTypes.Clear();
 
             // Up to 6 Candy / Gem Element Types with high-contrast, juicy colors:
-            string[] candySymbols = new string[] { "🍎", "💧", "🌿", "⭐", "💎", "🔥" };
+            string[] candySymbols = new string[] { "🔥", "💧", "⭐", "🌿", "💎", "💨" };
             Color[] candyColors = new Color[]
             {
                 new Color(0.96f, 0.22f, 0.32f, 1f), // Red Ruby
                 new Color(0.12f, 0.65f, 1f, 1f),    // Blue Sapphire
-                new Color(0.14f, 0.88f, 0.42f, 1f), // Green Emerald
                 new Color(1f, 0.84f, 0.12f, 1f),    // Yellow Topaz
+                new Color(0.14f, 0.88f, 0.42f, 1f), // Green Emerald
                 new Color(0.78f, 0.32f, 0.96f, 1f), // Purple Amethyst
-                new Color(1f, 0.48f, 0.12f, 1f)     // Fire Orange Amber
+                new Color(0.92f, 0.92f, 0.92f, 1f)  // White Crystal
             };
 
-            // Grab item data from CareStoryDatabase for this stage if available
-            List<HiddenItemData> stageItems = null;
-            if (stage == 1 && level == 1) stageItems = CareStoryDatabase.Stage1_Level1_Items;
-            else if (stage == 1 && level == 2) stageItems = CareStoryDatabase.Stage1_Level2_Items;
-            else if (stage == 2 && level == 1) stageItems = CareStoryDatabase.Stage2_Level1_Items;
-            else if (stage == 2 && level == 2) stageItems = CareStoryDatabase.Stage2_Level2_Items;
-            else if (stage == 3 && level == 1) stageItems = CareStoryDatabase.Stage3_Level1_Items;
-            else if (stage == 3 && level == 2) stageItems = CareStoryDatabase.Stage3_Level2_Items;
+            // 6 Authentic Figma Puzzle Balok Sprites: BALOK MERAH, BIRU, KUNING, HIJAU, UNGU, PUTIH
+            string[] balokSprites = new string[] { "BALOK MERAH", "BALOK BIRU", "BALOK KUNING", "BALOK HIJAU", "BALOK UNGU", "BALOK PUTIH" };
+            string[] balokNames = new string[] { "Balok Api", "Balok Air", "Balok Surya", "Balok Hutan", "Balok Kristal", "Balok Oksigen" };
 
             int countToLoad = Mathf.Min(activeTileTypeCount, 6);
 
             for (int i = 0; i < countToLoad; i++)
             {
-                Sprite s = null;
-                string itemName = $"Item {i + 1}";
-
-                if (stageItems != null && i < stageItems.Count)
-                {
-                    itemName = stageItems[i].itemName;
-                    string folder = $"TemporaryAssets/HiddenObjects/Stage{stage}_Level{level}/";
-                    s = Resources.Load<Sprite>(folder + stageItems[i].spriteName);
-                    if (s == null)
-                    {
-                        s = Resources.Load<Sprite>("TemporaryAssets/HiddenObjects/Stage1_Level1/" + stageItems[i].spriteName);
-                    }
-                }
-                else
-                {
-                    string[] defaultSprites = new string[] { "kotak_p3k", "botol_air", "kain_bersih", "peta_kawasan", "jejak_kaki_satwa", "kotak_p3k" };
-                    string[] defaultNames = new string[] { "Kotak P3K", "Botol Air", "Kain Bersih", "Peta Kawasan", "Jejak Satwa", "Minyak Sawit" };
-                    s = Resources.Load<Sprite>("TemporaryAssets/HiddenObjects/Stage1_Level1/" + defaultSprites[i]);
-                    itemName = defaultNames[i];
-                }
+                Sprite s = Resources.Load<Sprite>("FigmaUI/" + balokSprites[i]);
+                if (s == null) s = Resources.Load<Sprite>("FigmaUI/Gameplay/" + balokSprites[i]);
+                string itemName = balokNames[i];
 
                 currentTileTypes.Add(new Match3ItemDef(i, itemName, candySymbols[i], s, candyColors[i]));
             }

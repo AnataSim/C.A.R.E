@@ -41,6 +41,14 @@ namespace CARE.Core
         private Text titlePlayButtonText;
 
         // Lobby dynamic UI
+        private Image lobbyBgImage;
+        private Image harimauBtnImage;
+        private Image orangutanBtnImage;
+        private Image gajahBtnImage;
+        private Button harimauBtn;
+        private Button orangutanBtn;
+        private Button gajahBtn;
+        private Button lobbyStartBtn;
         private Text lobbyProgressText;
         private Image rusaCardImage;
         private Text rusaCardStatus;
@@ -59,6 +67,13 @@ namespace CARE.Core
         private GameObject level1CardObj;
         private GameObject level2CardObj;
         private GameObject level3CardObj;
+        private Image level1CardImg;
+        private Image level2CardImg;
+        private Image level3CardImg;
+        private Button level1CardBtn;
+        private Button level2CardBtn;
+        private Button level3CardBtn;
+        private Button stageMapBackBtn;
         private GameObject level2LockOverlay;
         private GameObject level3LockOverlay;
         private Button level2StartBtn;
@@ -356,16 +371,15 @@ namespace CARE.Core
 
         private void WireExistingTitlePanel(Transform panel)
         {
-            // 1. Format background MainPanel dengan warna langit merah bencana alam agar tidak ada celah transparan
+            // Background wildfire forest
             Image mainPanelImg = panel.GetComponent<Image>();
             if (mainPanelImg != null)
             {
                 mainPanelImg.sprite = null;
-                mainPanelImg.color = new Color(0.35f, 0.12f, 0.07f, 1f); // Reddish-maroon wildfire sky
+                mainPanelImg.color = new Color(0.35f, 0.12f, 0.07f, 1f);
                 mainPanelImg.enabled = true;
             }
 
-            // 2. Format Environment (Latar belakang hutan & asap kebakaran) menggunakan background bersih tanpa logo ganda
             Transform env = panel.Find("Environment");
             if (env != null)
             {
@@ -383,13 +397,13 @@ namespace CARE.Core
                 {
                     envImg.preserveAspect = false;
                     envImg.color = Color.white;
-                    Sprite cleanBg = Resources.Load<Sprite>("Environtment/BackgroundOpening");
-                    if (cleanBg == null) cleanBg = Resources.Load<Sprite>("Environtment/title_screen_bg");
+                    Sprite cleanBg = Resources.Load<Sprite>("FigmaUI/Background Opening");
+                    if (cleanBg == null) cleanBg = Resources.Load<Sprite>("Environtment/BackgroundOpening");
                     if (cleanBg != null) envImg.sprite = cleanBg;
                 }
             }
 
-            // 3. Posisikan Logo C.A.R.E. (Button_Group) di tengah atas (Upper-Center) di atas pohon & asap
+            // Logo C.A.R.E.
             Transform groupBtn = panel.Find("Button_Group");
             if (groupBtn != null)
             {
@@ -407,22 +421,13 @@ namespace CARE.Core
                 if (grpImg != null)
                 {
                     grpImg.preserveAspect = true;
-                    Sprite logoCare = Resources.Load<Sprite>("UI/Logo_CARE");
-                    if (logoCare == null) logoCare = Resources.Load<Sprite>("TemporaryAssets/UI/logo_care");
+                    Sprite logoCare = Resources.Load<Sprite>("FigmaUI/Logo CARE");
+                    if (logoCare == null) logoCare = Resources.Load<Sprite>("UI/Logo_CARE");
                     if (logoCare != null) grpImg.sprite = logoCare;
-                }
-                Button btn = groupBtn.GetComponent<Button>();
-                if (btn != null)
-                {
-                    btn.onClick.RemoveAllListeners();
-                    btn.onClick.AddListener(() =>
-                    {
-                        if (CareAudioManager.Instance != null) CareAudioManager.Instance.PlayItemFoundSFX();
-                    });
                 }
             }
 
-            // 4. Posisikan Tombol Mulai (Button_Play) secara proporsional di tengah layar
+            // Tombol Mulai (KLIK UNTUK MULAI)
             Transform playBtn = panel.Find("Button_Play");
             if (playBtn != null)
             {
@@ -434,14 +439,14 @@ namespace CARE.Core
                     playRT.anchorMax = new Vector2(0.5f, 0.38f);
                     playRT.pivot = new Vector2(0.5f, 0.5f);
                     playRT.anchoredPosition = Vector2.zero;
-                    playRT.sizeDelta = new Vector2(480, 75);
+                    playRT.sizeDelta = new Vector2(580, 60);
                 }
                 Image playImg = playBtn.GetComponent<Image>();
                 if (playImg != null)
                 {
                     playImg.preserveAspect = true;
-                    Sprite playSprite = Resources.Load<Sprite>("Buttons/KLIK_UNTUK_MULAI");
-                    if (playSprite == null) playSprite = Resources.Load<Sprite>("TemporaryAssets/UI/klik_untuk_mulai");
+                    Sprite playSprite = Resources.Load<Sprite>("FigmaUI/KLIK UNTUK MULAI");
+                    if (playSprite == null) playSprite = Resources.Load<Sprite>("Buttons/KLIK_UNTUK_MULAI");
                     if (playSprite != null)
                     {
                         playImg.sprite = playSprite;
@@ -454,19 +459,17 @@ namespace CARE.Core
                 btn.onClick.RemoveAllListeners();
                 btn.onClick.AddListener(() =>
                 {
-                    Debug.Log("[C.A.R.E.] Tombol Mulai Petualangan diklik!");
+                    Debug.Log("[C.A.R.E.] KLIK UNTUK MULAI diklik!");
                     if (CareAudioManager.Instance != null) CareAudioManager.Instance.PlayTransitionSFX();
                     if (GameFlowManager.Instance != null)
                     {
-                        // Jika pemain baru (belum menyelesaikan prolog), jalankan narasi pembukaan
                         if (CareSaveManager.Instance != null && !CareSaveManager.Instance.IsPrologueCompleted)
                         {
                             GameFlowManager.Instance.StartOpeningStory();
                         }
                         else
                         {
-                            // Pemain yang sudah menyelesaikan pembukaan langsung menuju Layar Pilih Levelmu!
-                            GameFlowManager.Instance.OpenStageMap();
+                            GameFlowManager.Instance.ShowLobbyRestorasi();
                         }
                     }
                 });
@@ -475,39 +478,27 @@ namespace CARE.Core
                 titlePlayButtonText = playBtn.GetComponentInChildren<Text>();
             }
 
-            // 5. Hapus tombol procedural lama BtnNavLobby & BtnLobby agar Title Screen bersih seperti desain Figma Frame 1000007196
-            Transform existingLobbyBtn = panel.Find("BtnNavLobby");
-            if (existingLobbyBtn != null)
-            {
-                Destroy(existingLobbyBtn.gameObject);
-            }
-            Transform existingLobbyBtn2 = panel.Find("BtnLobby");
-            if (existingLobbyBtn2 != null)
-            {
-                Destroy(existingLobbyBtn2.gameObject);
-            }
-            titleLobbyButton = null;
-            titleLobbyButtonImage = null;
-            titleLobbyButtonText = null;
-
-            UpdateTitleScreenLobbyButton();
+            // Hapus procedural green lobby button jika ada di Title Screen
+            Transform oldLobby1 = panel.Find("BtnNavLobby");
+            if (oldLobby1 != null) Destroy(oldLobby1.gameObject);
+            Transform oldLobby2 = panel.Find("BtnLobby");
+            if (oldLobby2 != null) Destroy(oldLobby2.gameObject);
         }
 
         private GameObject BuildTitlePanel(Transform parent)
         {
             GameObject panel = CreateFullScreenPanel("TitlePanel", parent, new Color(0.08f, 0.14f, 0.1f, 1f));
             Image bgImg = panel.GetComponent<Image>();
-            Sprite titleBg = Resources.Load<Sprite>("Environtment/BackgroundOpening");
-            if (titleBg == null) titleBg = Resources.Load<Sprite>("Environtment/title_screen_bg");
-            if (titleBg == null) titleBg = Resources.Load<Sprite>("Environtment/image 2614");
+            Sprite titleBg = Resources.Load<Sprite>("FigmaUI/Background Opening");
+            if (titleBg == null) titleBg = Resources.Load<Sprite>("Environtment/BackgroundOpening");
             if (titleBg != null)
             {
                 bgImg.sprite = titleBg;
                 bgImg.color = Color.white;
             }
 
-            Sprite logoCare = Resources.Load<Sprite>("UI/Logo_CARE");
-            if (logoCare == null) logoCare = Resources.Load<Sprite>("TemporaryAssets/UI/logo_care");
+            Sprite logoCare = Resources.Load<Sprite>("FigmaUI/Logo CARE");
+            if (logoCare == null) logoCare = Resources.Load<Sprite>("UI/Logo_CARE");
             if (logoCare != null)
             {
                 GameObject logoObj = new GameObject("LogoCARE");
@@ -522,14 +513,28 @@ namespace CARE.Core
                 logoRT.anchoredPosition = Vector2.zero;
                 logoRT.sizeDelta = new Vector2(760, 270);
             }
-            else
+
+            // KLIK UNTUK MULAI (Figma Sprite)
+            GameObject startBtnObj = new GameObject("BtnStartStory", typeof(RectTransform));
+            startBtnObj.transform.SetParent(panel.transform, false);
+            RectTransform sRT = startBtnObj.GetComponent<RectTransform>();
+            sRT.anchorMin = new Vector2(0.5f, 0.38f);
+            sRT.anchorMax = new Vector2(0.5f, 0.38f);
+            sRT.pivot = new Vector2(0.5f, 0.5f);
+            sRT.anchoredPosition = Vector2.zero;
+            sRT.sizeDelta = new Vector2(582, 60);
+
+            Image sImg = startBtnObj.AddComponent<Image>();
+            Sprite startSprite = Resources.Load<Sprite>("FigmaUI/KLIK UNTUK MULAI");
+            if (startSprite != null)
             {
-                CreateUIText("TitleText", panel.transform, "C.A.R.E.", 80, new Color(0.95f, 0.85f, 0.3f), FontStyle.Bold, new Vector2(0, 150), new Vector2(900, 120));
-                CreateUIText("SubtitleText", panel.transform, "Cegah. Api. Rawat. Ekosistem.", 28, Color.white, FontStyle.Normal, new Vector2(0, 60), new Vector2(900, 60));
+                sImg.sprite = startSprite;
+                sImg.preserveAspect = true;
+                sImg.color = Color.white;
             }
 
-            // Tombol Mulai dengan gaya gradien emas-oranye sesuai desain Figma Frame 1000007196
-            Button playBtnObj = CreateUIButton("BtnPlay", panel.transform, "▶ MULAI PETUALANGAN", new Vector2(0, -180), new Vector2(440, 75), new Color(0.96f, 0.72f, 0.16f), () =>
+            Button startBtn = startBtnObj.AddComponent<Button>();
+            startBtn.onClick.AddListener(() =>
             {
                 if (CareAudioManager.Instance != null) CareAudioManager.Instance.PlayTransitionSFX();
                 if (GameFlowManager.Instance != null)
@@ -540,192 +545,153 @@ namespace CARE.Core
                     }
                     else
                     {
-                        GameFlowManager.Instance.OpenStageMap();
+                        GameFlowManager.Instance.ShowLobbyRestorasi();
                     }
                 }
             });
-            titlePlayButton = playBtnObj;
-            titlePlayButtonText = playBtnObj.GetComponentInChildren<Text>();
 
-            // Hapus tombol Lobby pada Title Screen sesuai desain Figma
-            titleLobbyButton = null;
-            titleLobbyButtonImage = null;
-            titleLobbyButtonText = null;
-
-            UpdateTitleScreenLobbyButton();
+            // Transparent overlay button across whole screen so click anywhere also starts
+            Button screenClick = panel.AddComponent<Button>();
+            screenClick.onClick.AddListener(() =>
+            {
+                if (CareAudioManager.Instance != null) CareAudioManager.Instance.PlayTransitionSFX();
+                if (GameFlowManager.Instance != null)
+                {
+                    if (CareSaveManager.Instance != null && !CareSaveManager.Instance.IsPrologueCompleted)
+                    {
+                        GameFlowManager.Instance.StartOpeningStory();
+                    }
+                    else
+                    {
+                        GameFlowManager.Instance.ShowLobbyRestorasi();
+                    }
+                }
+            });
 
             return panel;
         }
 
         private void OnTitleLobbyButtonClicked()
         {
-            bool isUnlocked = CareSaveManager.Instance != null && CareSaveManager.Instance.IsPrologueCompleted;
-            if (isUnlocked)
-            {
-                Debug.Log("[C.A.R.E.] Tombol Lobby Restorasi diklik! Membuka Lobby.");
-                if (CareAudioManager.Instance != null) CareAudioManager.Instance.PlayTransitionSFX();
-                if (GameFlowManager.Instance != null) GameFlowManager.Instance.ShowLobbyRestorasi();
-            }
-            else
-            {
-                Debug.Log("[C.A.R.E.] Tombol Lobby Restorasi terkunci. Pemain harus menyelesaikan narasi awal terlebih dahulu!");
-                if (CareAudioManager.Instance != null) CareAudioManager.Instance.PlayWrongClickSFX();
-            }
+            if (GameFlowManager.Instance != null) GameFlowManager.Instance.ShowLobbyRestorasi();
         }
 
-        /// <summary>
-        /// Mengatur apakah tombol Lobby di Title Screen aktif atau terkunci.
-        /// Jika user baru pertama kali buka game (belum tamat narasi awal), tombol ini TIDAK BISA DI-KLIK (interactable = false)
-        /// dan berwarna abu-abu gelap dengan teks terkunci.
-        /// </summary>
         public void UpdateTitleScreenLobbyButton()
         {
-            if (titleLobbyButton == null) return;
-
-            bool isUnlocked = CareSaveManager.Instance != null && CareSaveManager.Instance.IsPrologueCompleted;
-
-            if (titleLobbyButtonText == null) titleLobbyButtonText = titleLobbyButton.GetComponentInChildren<Text>();
-            if (titleLobbyButtonImage == null) titleLobbyButtonImage = titleLobbyButton.GetComponent<Image>();
-
-            if (isUnlocked)
-            {
-                // Terbuka: Aktif, berwarna hijau cerah, dan bisa diklik
-                titleLobbyButton.interactable = true;
-                if (titleLobbyButtonText != null)
-                {
-                    titleLobbyButtonText.text = "🐾 LOBBY RESTORASI";
-                    titleLobbyButtonText.color = Color.white;
-                }
-                if (titleLobbyButtonImage != null)
-                {
-                    titleLobbyButtonImage.color = new Color(0.18f, 0.65f, 0.32f, 1f);
-                }
-            }
-            else
-            {
-                // Terkunci bagi pemain baru: tidak bisa diklik sama sekali (interactable = false)
-                titleLobbyButton.interactable = false;
-                if (titleLobbyButtonText != null)
-                {
-                    titleLobbyButtonText.text = "🔒 LOBBY RESTORASI (Terkunci)";
-                    titleLobbyButtonText.color = new Color(0.7f, 0.7f, 0.7f, 0.65f);
-                }
-                if (titleLobbyButtonImage != null)
-                {
-                    titleLobbyButtonImage.color = new Color(0.24f, 0.28f, 0.25f, 0.85f);
-                }
-            }
-
-            // Update teks tombol Play jika sudah menyelesaikan prolog
-            if (titlePlayButtonText != null)
-            {
-                titlePlayButtonText.text = isUnlocked ? "▶ LANJUTKAN PETUALANGAN" : "▶ MULAI PETUALANGAN";
-            }
+            // Procedural title lobby button is deprecated in favor of clean 1:1 Figma title screen
         }
 
         private GameObject BuildDialoguePanel(Transform parent)
         {
             GameObject panel = CreateFullScreenPanel("DialoguePanel", parent, new Color(0.05f, 0.08f, 0.06f, 0.96f));
 
-            // Background scenery art if available (default latar pembukaan hutan)
             Image bgImg = panel.GetComponent<Image>();
-            Sprite forestBg = Resources.Load<Sprite>("Environtment/BackgroundOpening");
-            if (forestBg == null) forestBg = Resources.Load<Sprite>("Environtment/image 2614");
+            Sprite forestBg = Resources.Load<Sprite>("FigmaUI/Background Opening");
+            if (forestBg == null) forestBg = Resources.Load<Sprite>("Environtment/BackgroundOpening");
             if (forestBg != null)
             {
                 bgImg.sprite = forestBg;
                 bgImg.color = Color.white;
             }
 
-            // Top-Right SKIP Button (sesuai referensi Figma / Image 2)
-            GameObject skipObj = new GameObject("BtnSkipStory");
+            // Top-Right SKIP Button (Figma Tombol Skip.png)
+            GameObject skipObj = new GameObject("BtnSkipStory", typeof(RectTransform));
             skipObj.transform.SetParent(panel.transform, false);
-            RectTransform skipRT = skipObj.AddComponent<RectTransform>();
+            RectTransform skipRT = skipObj.GetComponent<RectTransform>();
             skipRT.anchorMin = new Vector2(1f, 1f);
             skipRT.anchorMax = new Vector2(1f, 1f);
             skipRT.pivot = new Vector2(1f, 1f);
             skipRT.anchoredPosition = new Vector2(-40f, -30f);
-            skipRT.sizeDelta = new Vector2(130f, 52f);
+            skipRT.sizeDelta = new Vector2(140f, 62f);
 
             Image skipImg = skipObj.AddComponent<Image>();
-            skipImg.color = new Color(0.14f, 0.12f, 0.12f, 0.94f);
+            Sprite skipSprite = Resources.Load<Sprite>("FigmaUI/Tombol Skip");
+            if (skipSprite != null)
+            {
+                skipImg.sprite = skipSprite;
+                skipImg.preserveAspect = true;
+                skipImg.color = Color.white;
+            }
+            else
+            {
+                skipImg.color = new Color(0.14f, 0.12f, 0.12f, 0.94f);
+            }
             skipImg.raycastTarget = true;
 
             Button skipBtn = skipObj.AddComponent<Button>();
             skipBtn.targetGraphic = skipImg;
-            ColorBlock sColors = skipBtn.colors;
-            sColors.normalColor = new Color(0.14f, 0.12f, 0.12f, 0.94f);
-            sColors.highlightedColor = new Color(0.35f, 0.20f, 0.20f, 1f);
-            sColors.pressedColor = new Color(0.08f, 0.06f, 0.06f, 1f);
-            skipBtn.colors = sColors;
-
-            Text skipTxt = CreateUIText("Label", skipObj.transform, "SKIP", 26, Color.white, FontStyle.Bold, Vector2.zero, new Vector2(130, 52));
-            skipTxt.alignment = TextAnchor.MiddleCenter;
-            skipTxt.raycastTarget = false;
 
             // Stage Actor: Chibi MC Penjelajah di tengah panggung cerita
-            GameObject actorMCObj = new GameObject("StageActorMC");
+            GameObject actorMCObj = new GameObject("StageActorMC", typeof(RectTransform));
             actorMCObj.transform.SetParent(panel.transform, false);
-            RectTransform actorMCRT = actorMCObj.AddComponent<RectTransform>();
+            RectTransform actorMCRT = actorMCObj.GetComponent<RectTransform>();
             actorMCRT.anchorMin = new Vector2(0.5f, 0.40f);
             actorMCRT.anchorMax = new Vector2(0.5f, 0.40f);
             actorMCRT.pivot = new Vector2(0.5f, 0.5f);
             actorMCRT.anchoredPosition = Vector2.zero;
             actorMCRT.sizeDelta = new Vector2(340f, 460f);
             Image actorMCImg = actorMCObj.AddComponent<Image>();
-            actorMCImg.sprite = Resources.Load<Sprite>("Character/Karakter_Utama");
+            Sprite mcArt = Resources.Load<Sprite>("FigmaUI/Karakter UTama");
+            if (mcArt == null) mcArt = Resources.Load<Sprite>("Character/Karakter_Utama");
+            actorMCImg.sprite = mcArt;
             actorMCImg.preserveAspect = true;
             actorMCImg.raycastTarget = false;
             actorMCObj.SetActive(false);
 
-            // Stage Actor: Satwa Terluka Harimau di kanan bawah
-            GameObject actorAnimalObj = new GameObject("StageActorAnimal");
+            // Stage Actor: Harimau Sumatera Kesakitan di kanan bawah
+            GameObject actorAnimalObj = new GameObject("StageActorAnimal", typeof(RectTransform));
             actorAnimalObj.transform.SetParent(panel.transform, false);
-            RectTransform actorAnimalRT = actorAnimalObj.AddComponent<RectTransform>();
+            RectTransform actorAnimalRT = actorAnimalObj.GetComponent<RectTransform>();
             actorAnimalRT.anchorMin = new Vector2(0.72f, 0.23f);
             actorAnimalRT.anchorMax = new Vector2(0.72f, 0.23f);
             actorAnimalRT.pivot = new Vector2(0.5f, 0.5f);
             actorAnimalRT.anchoredPosition = Vector2.zero;
             actorAnimalRT.sizeDelta = new Vector2(460f, 300f);
             Image actorAnimalImg = actorAnimalObj.AddComponent<Image>();
-            actorAnimalImg.sprite = Resources.Load<Sprite>("Animalia/HarimauSumateraKesakitan");
+            Sprite tigerArt = Resources.Load<Sprite>("FigmaUI/Harimau Sumatera Kesakitan");
+            if (tigerArt == null) tigerArt = Resources.Load<Sprite>("Animalia/HarimauSumateraKesakitan");
+            actorAnimalImg.sprite = tigerArt;
             actorAnimalImg.preserveAspect = true;
             actorAnimalImg.raycastTarget = false;
             actorAnimalObj.SetActive(false);
 
-            // Stage Actor 2: Satwa Terluka Monyet di kiri bawah
-            GameObject actorAnimal2Obj = new GameObject("StageActorAnimal2");
+            // Stage Actor 2: Monyet Kesakitan di kiri bawah
+            GameObject actorAnimal2Obj = new GameObject("StageActorAnimal2", typeof(RectTransform));
             actorAnimal2Obj.transform.SetParent(panel.transform, false);
-            RectTransform actorAnimal2RT = actorAnimal2Obj.AddComponent<RectTransform>();
+            RectTransform actorAnimal2RT = actorAnimal2Obj.GetComponent<RectTransform>();
             actorAnimal2RT.anchorMin = new Vector2(0.28f, 0.24f);
             actorAnimal2RT.anchorMax = new Vector2(0.28f, 0.24f);
             actorAnimal2RT.pivot = new Vector2(0.5f, 0.5f);
             actorAnimal2RT.anchoredPosition = Vector2.zero;
             actorAnimal2RT.sizeDelta = new Vector2(300f, 360f);
             Image actorAnimal2Img = actorAnimal2Obj.AddComponent<Image>();
-            actorAnimal2Img.sprite = Resources.Load<Sprite>("Animalia/MonyetKesakitan");
+            Sprite monyetArt = Resources.Load<Sprite>("FigmaUI/Monyet Kesakitan");
+            if (monyetArt == null) monyetArt = Resources.Load<Sprite>("Animalia/MonyetKesakitan");
+            actorAnimal2Img.sprite = monyetArt;
             actorAnimal2Img.preserveAspect = true;
             actorAnimal2Img.raycastTarget = false;
             actorAnimal2Obj.SetActive(false);
 
-            // Head Avatar Karakter di samping balon dialog ("ada kepala gitu")
-            GameObject headObj = new GameObject("HeadAvatar");
+            // Head Avatar Karakter di samping balon dialog
+            GameObject headObj = new GameObject("HeadAvatar", typeof(RectTransform));
             headObj.transform.SetParent(panel.transform, false);
-            RectTransform headRT = headObj.AddComponent<RectTransform>();
+            RectTransform headRT = headObj.GetComponent<RectTransform>();
             headRT.anchorMin = new Vector2(0.04f, 0.06f);
             headRT.anchorMax = new Vector2(0.20f, 0.37f);
             headRT.offsetMin = Vector2.zero;
             headRT.offsetMax = Vector2.zero;
             Image headImg = headObj.AddComponent<Image>();
-            headImg.sprite = Resources.Load<Sprite>("Character/mc_head");
+            Sprite headArt = Resources.Load<Sprite>("FigmaUI/Kepala Karakter");
+            if (headArt == null) headArt = Resources.Load<Sprite>("Character/mc_head");
+            headImg.sprite = headArt;
             headImg.preserveAspect = true;
             headImg.raycastTarget = false;
             headObj.SetActive(false);
 
-            // Large Portrait (Fallback jika diperlukan)
-            GameObject portraitObj = new GameObject("PortraitImage");
+            // Large Portrait fallback
+            GameObject portraitObj = new GameObject("PortraitImage", typeof(RectTransform));
             portraitObj.transform.SetParent(panel.transform, false);
-            RectTransform portraitRT = portraitObj.AddComponent<RectTransform>();
+            RectTransform portraitRT = portraitObj.GetComponent<RectTransform>();
             portraitRT.anchorMin = new Vector2(0.07f, 0.38f);
             portraitRT.anchorMax = new Vector2(0.32f, 0.90f);
             portraitRT.offsetMin = Vector2.zero;
@@ -735,83 +701,82 @@ namespace CARE.Core
             portraitImg.raycastTarget = false;
             portraitObj.SetActive(false);
 
-            // Dialogue Card Border (Kotak luar dengan aksen merah lembut/pink)
-            GameObject cardBorderObj = CreateUIBox("DialogueCardBorder", panel.transform, new Color(0.88f, 0.48f, 0.48f, 1f));
+            // Dialogue Card Border / Box (Figma Box Karakter Ngomong.png)
+            GameObject cardBorderObj = new GameObject("DialogueCardBorder", typeof(RectTransform));
+            cardBorderObj.transform.SetParent(panel.transform, false);
             RectTransform cardBorderRT = cardBorderObj.GetComponent<RectTransform>();
-            cardBorderRT.anchorMin = new Vector2(0.06f, 0.06f);
+            cardBorderRT.anchorMin = new Vector2(0.06f, 0.04f);
             cardBorderRT.anchorMax = new Vector2(0.94f, 0.36f);
             cardBorderRT.offsetMin = Vector2.zero;
             cardBorderRT.offsetMax = Vector2.zero;
-            Image cardBorderImg = cardBorderObj.GetComponent<Image>();
 
-            // Ekor Balon Dialog (Speech Bubble Pointer Tail menunjuk ke kepala)
-            GameObject tailObj = new GameObject("SpeechTail");
-            tailObj.transform.SetParent(cardBorderObj.transform, false);
-            RectTransform tailRT = tailObj.AddComponent<RectTransform>();
-            tailRT.anchorMin = new Vector2(0f, 0.5f);
-            tailRT.anchorMax = new Vector2(0f, 0.5f);
-            tailRT.pivot = new Vector2(1f, 0.5f);
-            tailRT.anchoredPosition = new Vector2(4f, 0f);
-            tailRT.sizeDelta = new Vector2(28f, 36f);
-            Image tailImg = tailObj.AddComponent<Image>();
-            tailImg.sprite = Resources.Load<Sprite>("UI/speech_tail");
-            tailImg.color = Color.white;
-            tailImg.preserveAspect = true;
-            tailImg.raycastTarget = false;
-            tailObj.SetActive(false);
+            Image cardBorderImg = cardBorderObj.AddComponent<Image>();
+            Sprite boxSprite = Resources.Load<Sprite>("FigmaUI/Box Karakter Ngomong");
+            if (boxSprite == null) boxSprite = Resources.Load<Sprite>("FigmaUI/Box");
+            if (boxSprite != null)
+            {
+                cardBorderImg.sprite = boxSprite;
+                cardBorderImg.type = Image.Type.Simple;
+                cardBorderImg.color = Color.white;
+            }
+            else
+            {
+                cardBorderImg.color = new Color(0.88f, 0.48f, 0.48f, 1f);
+            }
 
-            // Dialogue Card Fill (Kartu putih bersih di dalam border)
-            GameObject cardFillObj = CreateUIBox("DialogueCardFill", cardBorderObj.transform, Color.white);
+            // Dialogue Card Fill
+            GameObject cardFillObj = new GameObject("DialogueCardFill", typeof(RectTransform));
+            cardFillObj.transform.SetParent(cardBorderObj.transform, false);
             RectTransform cardFillRT = cardFillObj.GetComponent<RectTransform>();
             cardFillRT.anchorMin = Vector2.zero;
             cardFillRT.anchorMax = Vector2.one;
-            cardFillRT.offsetMin = new Vector2(4f, 4f);
-            cardFillRT.offsetMax = new Vector2(-4f, -4f);
-            Image cardFillImg = cardFillObj.GetComponent<Image>();
+            cardFillRT.offsetMin = new Vector2(10f, 10f);
+            cardFillRT.offsetMax = new Vector2(-10f, -10f);
+            Image cardFillImg = cardFillObj.AddComponent<Image>();
+            cardFillImg.color = Color.clear;
             cardFillImg.raycastTarget = true;
 
-            // Speaker Badge (Tag nama pembicara jika bukan narator murni)
+            // Speaker Badge
             GameObject speakerBadgeObj = CreateUIBox("SpeakerBadge", cardBorderObj.transform, new Color(0.28f, 0.10f, 0.10f, 0.95f));
             RectTransform spkBadgeRT = speakerBadgeObj.GetComponent<RectTransform>();
             spkBadgeRT.anchorMin = new Vector2(0f, 1f);
             spkBadgeRT.anchorMax = new Vector2(0f, 1f);
             spkBadgeRT.pivot = new Vector2(0f, 0f);
-            spkBadgeRT.anchoredPosition = new Vector2(15f, 6f);
+            spkBadgeRT.anchoredPosition = new Vector2(25f, 8f);
             spkBadgeRT.sizeDelta = new Vector2(240f, 40f);
-
             Text speakerText = CreateUIText("SpeakerName", speakerBadgeObj.transform, "NARATOR", 20, new Color(0.98f, 0.85f, 0.35f, 1f), FontStyle.Bold, Vector2.zero, new Vector2(240, 40));
             speakerText.alignment = TextAnchor.MiddleCenter;
             speakerBadgeObj.SetActive(false);
 
-            // Dialogue Body Text (Teks cokelat gelap/maroon tebal di dalam kartu putih)
-            GameObject bodyObj = new GameObject("DialogueBody");
+            // Dialogue Body Text
+            GameObject bodyObj = new GameObject("DialogueBody", typeof(RectTransform));
             bodyObj.transform.SetParent(cardFillObj.transform, false);
-            RectTransform bodyRT = bodyObj.AddComponent<RectTransform>();
+            RectTransform bodyRT = bodyObj.GetComponent<RectTransform>();
             bodyRT.anchorMin = Vector2.zero;
             bodyRT.anchorMax = Vector2.one;
             bodyRT.pivot = new Vector2(0.5f, 0.5f);
-            bodyRT.offsetMin = new Vector2(50f, 25f);
-            bodyRT.offsetMax = new Vector2(-90f, -25f);
+            bodyRT.offsetMin = new Vector2(60f, 25f);
+            bodyRT.offsetMax = new Vector2(-100f, -25f);
 
             Text bodyText = bodyObj.AddComponent<Text>();
             bodyText.text = "Menyiapkan narasi...";
             bodyText.font = gameFont;
             bodyText.fontSize = 28;
             bodyText.fontStyle = FontStyle.Bold;
-            bodyText.color = new Color(0.28f, 0.10f, 0.10f, 1f); // #471A1A
+            bodyText.color = new Color(0.28f, 0.10f, 0.10f, 1f);
             bodyText.alignment = TextAnchor.MiddleLeft;
             bodyText.horizontalOverflow = HorizontalWrapMode.Wrap;
             bodyText.verticalOverflow = VerticalWrapMode.Overflow;
             bodyText.raycastTarget = false;
 
-            // Continue Indicator (Ikon segitiga merah ▶ di sudut kanan bawah kartu)
-            GameObject indObj = new GameObject("ContinueIndicator");
+            // Continue Indicator (▶)
+            GameObject indObj = new GameObject("ContinueIndicator", typeof(RectTransform));
             indObj.transform.SetParent(cardFillObj.transform, false);
-            RectTransform indRT = indObj.AddComponent<RectTransform>();
+            RectTransform indRT = indObj.GetComponent<RectTransform>();
             indRT.anchorMin = new Vector2(1f, 0f);
             indRT.anchorMax = new Vector2(1f, 0f);
             indRT.pivot = new Vector2(1f, 0f);
-            indRT.anchoredPosition = new Vector2(-30f, 25f);
+            indRT.anchoredPosition = new Vector2(-40f, 30f);
             indRT.sizeDelta = new Vector2(45f, 45f);
 
             Text continueIndicator = indObj.AddComponent<Text>();
@@ -823,20 +788,13 @@ namespace CARE.Core
             continueIndicator.alignment = TextAnchor.MiddleCenter;
             continueIndicator.raycastTarget = false;
 
-            // Tombol klik untuk lanjut pada kartu dialog
             Button continueBtn = cardFillObj.AddComponent<Button>();
             continueBtn.targetGraphic = cardFillImg;
-            ColorBlock cColors = continueBtn.colors;
-            cColors.normalColor = Color.white;
-            cColors.highlightedColor = new Color(0.98f, 0.98f, 0.98f, 1f);
-            cColors.pressedColor = new Color(0.92f, 0.92f, 0.92f, 1f);
-            continueBtn.colors = cColors;
 
-            // Registrasi komponen ke DialogueManager
             if (DialogueManager.Instance != null)
             {
                 DialogueManager.Instance.SetupUI(panel, speakerText, bodyText, portraitImg, continueBtn, continueIndicator.gameObject, bgImg, skipBtn);
-                DialogueManager.Instance.SetupSpeechBubbleUI(cardBorderRT, cardBorderImg, cardFillImg, headImg, tailImg, actorMCImg, actorAnimalImg, actorAnimal2Img);
+                DialogueManager.Instance.SetupSpeechBubbleUI(cardBorderRT, cardBorderImg, cardFillImg, headImg, null, actorMCImg, actorAnimalImg, actorAnimal2Img);
             }
 
             panel.SetActive(false);
@@ -845,55 +803,166 @@ namespace CARE.Core
 
         private GameObject BuildLobbyPanel(Transform parent)
         {
-            GameObject panel = CreateFullScreenPanel("LobbyRestorasiPanel", parent, new Color(0.08f, 0.16f, 0.11f, 1f));
-
-            // Background: Posko Restorasi & Klinik Hewan dari Figma
-            Image bgImg = panel.GetComponent<Image>();
-            Sprite clinicBg = Resources.Load<Sprite>("Environtment/restoration_clinic");
-            if (clinicBg == null) clinicBg = Resources.Load<Sprite>("Environtment/image 2614");
-            if (clinicBg != null) { bgImg.sprite = clinicBg; bgImg.color = Color.white; }
-
-            // Header
-            CreateUIText("LobbyTitle", panel.transform, "LOBBY RESTORASI EKOSISTEM", 40, new Color(0.95f, 0.85f, 0.3f), FontStyle.Bold, new Vector2(0, 420), new Vector2(1200, 50));
-            CreateUIText("LobbySubtitle", panel.transform, "Posko Evakuasi, Klinik Perawatan, dan Konservasi Satwa Liar", 20, new Color(0.85f, 0.95f, 0.85f), FontStyle.Normal, new Vector2(0, 375), new Vector2(1200, 35));
-
-            lobbyProgressText = CreateUIText("ProgressText", panel.transform, "Satwa Terselamatkan: 0 / 3", 24, new Color(0.4f, 0.95f, 0.5f), FontStyle.Bold, new Vector2(0, 335), new Vector2(600, 35));
-
-            // 3 Habitat Cards Container
-            GameObject cardsContainer = new GameObject("CardsContainer");
-            cardsContainer.transform.SetParent(panel.transform, false);
-            RectTransform ccRT = cardsContainer.AddComponent<RectTransform>();
-            ccRT.sizeDelta = new Vector2(1260, 460);
-            ccRT.anchoredPosition = new Vector2(0, 25);
-
-            // Card 1: Rusa Timor
-            BuildAnimalCard(cardsContainer.transform, -420, "rusa_timor", "Rusa Timor", "Stage 1", out rusaCardImage, out rusaCardStatus);
-
-            // Card 2: Orangutan
-            BuildAnimalCard(cardsContainer.transform, 0, "orangutan", "Orangutan", "Stage 2", out orangutanCardImage, out orangutanCardStatus);
-
-            // Card 3: Gajah Asia
-            BuildAnimalCard(cardsContainer.transform, 420, "gajah_asia", "Gajah Asia", "Stage 3", out gajahCardImage, out gajahCardStatus);
-
-            // Bottom Buttons
-            CreateUIButton("BtnMulaiMisi", panel.transform, "🗺️ MULAI MISI (PETA TAHAPAN)", new Vector2(0, -320), new Vector2(460, 70), new Color(0.18f, 0.65f, 0.32f), () =>
+            // Figma Lobby: Interactive Ecosystem Map (Map Awal / Map Setelah Lvl 1 / Map Setelah Lvl 2)
+            GameObject panel = CreateFullScreenPanel("LobbyRestorasiPanel", parent, Color.black);
+            lobbyBgImage = panel.GetComponent<Image>();
+            Sprite mapBg = Resources.Load<Sprite>("FigmaUI/Map Awal");
+            if (mapBg != null)
             {
-                if (GameFlowManager.Instance != null) GameFlowManager.Instance.OpenStageMap();
-            });
+                lobbyBgImage.sprite = mapBg;
+                lobbyBgImage.color = Color.white;
+            }
 
-            CreateUIButton("BtnMenuUtama", panel.transform, "🏠 MENU UTAMA", new Vector2(-460, -320), new Vector2(240, 58), new Color(0.28f, 0.35f, 0.38f), () =>
+            // Top Left: Back to Title
+            GameObject backObj = new GameObject("BtnBackTitle", typeof(RectTransform));
+            backObj.transform.SetParent(panel.transform, false);
+            RectTransform backRT = backObj.GetComponent<RectTransform>();
+            backRT.anchorMin = new Vector2(0f, 1f);
+            backRT.anchorMax = new Vector2(0f, 1f);
+            backRT.pivot = new Vector2(0f, 1f);
+            backRT.anchoredPosition = new Vector2(40f, -30f);
+            backRT.sizeDelta = new Vector2(120f, 68f);
+
+            Image backImg = backObj.AddComponent<Image>();
+            Sprite backSprite = Resources.Load<Sprite>("FigmaUI/Tombol Back");
+            if (backSprite != null)
             {
+                backImg.sprite = backSprite;
+                backImg.preserveAspect = true;
+                backImg.color = Color.white;
+            }
+            Button backBtn = backObj.AddComponent<Button>();
+            backBtn.onClick.AddListener(() =>
+            {
+                if (CareAudioManager.Instance != null) CareAudioManager.Instance.PlayTransitionSFX();
                 if (GameFlowManager.Instance != null) GameFlowManager.Instance.ShowTitleScreen();
             });
 
-            CreateUIButton("BtnEnsiklopediaAll", panel.transform, "📖 ENSIKLOPEDIA", new Vector2(460, -320), new Vector2(240, 58), new Color(0.2f, 0.45f, 0.65f), () =>
+            // Top Right: Settings Button
+            GameObject setObj = new GameObject("BtnSettings", typeof(RectTransform));
+            setObj.transform.SetParent(panel.transform, false);
+            RectTransform setRT = setObj.GetComponent<RectTransform>();
+            setRT.anchorMin = new Vector2(1f, 1f);
+            setRT.anchorMax = new Vector2(1f, 1f);
+            setRT.pivot = new Vector2(1f, 1f);
+            setRT.anchoredPosition = new Vector2(-40f, -30f);
+            setRT.sizeDelta = new Vector2(70f, 70f);
+
+            Image setImg = setObj.AddComponent<Image>();
+            Sprite setSprite = Resources.Load<Sprite>("FigmaUI/Tombol Settings");
+            if (setSprite != null)
             {
-                if (EncyclopediaManager.Instance != null) EncyclopediaManager.Instance.OpenEncyclopedia("rusa_timor");
+                setImg.sprite = setSprite;
+                setImg.preserveAspect = true;
+                setImg.color = Color.white;
+            }
+            Button setBtn = setObj.AddComponent<Button>();
+            setBtn.onClick.AddListener(() =>
+            {
+                if (CareAudioManager.Instance != null) CareAudioManager.Instance.PlayItemFoundSFX();
             });
 
-            CreateUIButton("BtnReplayPrologue", panel.transform, "📜 BACA ULANG CERITA AWAL", new Vector2(0, -395), new Vector2(360, 48), new Color(0.22f, 0.45f, 0.38f), () =>
+            // Interactive Animal Buttons Container placed on the Map
+            GameObject animalBtnContainer = new GameObject("AnimalButtonsContainer", typeof(RectTransform));
+            animalBtnContainer.transform.SetParent(panel.transform, false);
+            RectTransform abcRT = animalBtnContainer.GetComponent<RectTransform>();
+            abcRT.anchorMin = new Vector2(0.5f, 0.5f);
+            abcRT.anchorMax = new Vector2(0.5f, 0.5f);
+            abcRT.pivot = new Vector2(0.5f, 0.5f);
+            abcRT.anchoredPosition = new Vector2(0, 30f);
+            abcRT.sizeDelta = new Vector2(1200f, 300f);
+
+            // 1. Tombol Harimau Sumatera (Left)
+            GameObject harimauObj = new GameObject("BtnHarimau", typeof(RectTransform));
+            harimauObj.transform.SetParent(animalBtnContainer.transform, false);
+            RectTransform hRT = harimauObj.GetComponent<RectTransform>();
+            hRT.anchoredPosition = new Vector2(-380f, 0f);
+            hRT.sizeDelta = new Vector2(220f, 224f);
+            harimauBtnImage = harimauObj.AddComponent<Image>();
+            harimauBtnImage.sprite = Resources.Load<Sprite>("FigmaUI/Tombol Harimau");
+            harimauBtnImage.preserveAspect = true;
+            harimauBtn = harimauObj.AddComponent<Button>();
+            harimauBtn.onClick.AddListener(() =>
             {
-                if (GameFlowManager.Instance != null) GameFlowManager.Instance.StartOpeningStory();
+                if (CareAudioManager.Instance != null) CareAudioManager.Instance.PlayTransitionSFX();
+                OpenDossierModal(1, "harimau");
+            });
+
+            // 2. Tombol Orangutan (Center)
+            GameObject orangutanObj = new GameObject("BtnOrangutan", typeof(RectTransform));
+            orangutanObj.transform.SetParent(animalBtnContainer.transform, false);
+            RectTransform oRT = orangutanObj.GetComponent<RectTransform>();
+            oRT.anchoredPosition = new Vector2(0f, 0f);
+            oRT.sizeDelta = new Vector2(220f, 224f);
+            orangutanBtnImage = orangutanObj.AddComponent<Image>();
+            orangutanBtnImage.sprite = Resources.Load<Sprite>("FigmaUI/Tombol Orangutan");
+            orangutanBtnImage.preserveAspect = true;
+            orangutanBtn = orangutanObj.AddComponent<Button>();
+            orangutanBtn.onClick.AddListener(() =>
+            {
+                bool isUnlocked = CareSaveManager.Instance != null &&
+                    (CareSaveManager.Instance.CurrentStage >= 2 || CareSaveManager.Instance.Data.unlockedAnimals.Contains("orangutan"));
+                if (isUnlocked)
+                {
+                    if (CareAudioManager.Instance != null) CareAudioManager.Instance.PlayTransitionSFX();
+                    OpenDossierModal(1, "orangutan");
+                }
+                else
+                {
+                    if (CareAudioManager.Instance != null) CareAudioManager.Instance.PlayWrongClickSFX();
+                    Debug.Log("[C.A.R.E.] Orangutan belum diselamatkan! Selesaikan Level 1.");
+                }
+            });
+
+            // 3. Tombol Gajah Asia (Right)
+            GameObject gajahObj = new GameObject("BtnGajahAsia", typeof(RectTransform));
+            gajahObj.transform.SetParent(animalBtnContainer.transform, false);
+            RectTransform gRT = gajahObj.GetComponent<RectTransform>();
+            gRT.anchoredPosition = new Vector2(380f, 0f);
+            gRT.sizeDelta = new Vector2(220f, 224f);
+            gajahBtnImage = gajahObj.AddComponent<Image>();
+            gajahBtnImage.sprite = Resources.Load<Sprite>("FigmaUI/Tombol Gajah Asia");
+            gajahBtnImage.preserveAspect = true;
+            gajahBtn = gajahObj.AddComponent<Button>();
+            gajahBtn.onClick.AddListener(() =>
+            {
+                bool isUnlocked = CareSaveManager.Instance != null &&
+                    (CareSaveManager.Instance.CurrentStage >= 3 || CareSaveManager.Instance.Data.unlockedAnimals.Contains("gajah_asia"));
+                if (isUnlocked)
+                {
+                    if (CareAudioManager.Instance != null) CareAudioManager.Instance.PlayTransitionSFX();
+                    OpenDossierModal(2, "gajah_asia");
+                }
+                else
+                {
+                    if (CareAudioManager.Instance != null) CareAudioManager.Instance.PlayWrongClickSFX();
+                    Debug.Log("[C.A.R.E.] Gajah Asia belum diselamatkan! Selesaikan Level 2.");
+                }
+            });
+
+            // Big Start / MULAI Button at bottom center (Tombol Mulai.png)
+            GameObject mulaiObj = new GameObject("BtnMulaiLobby", typeof(RectTransform));
+            mulaiObj.transform.SetParent(panel.transform, false);
+            RectTransform mRT = mulaiObj.GetComponent<RectTransform>();
+            mRT.anchorMin = new Vector2(0.5f, 0f);
+            mRT.anchorMax = new Vector2(0.5f, 0f);
+            mRT.pivot = new Vector2(0.5f, 0f);
+            mRT.anchoredPosition = new Vector2(0f, 40f);
+            mRT.sizeDelta = new Vector2(300f, 145f);
+
+            Image mImg = mulaiObj.AddComponent<Image>();
+            Sprite mSprite = Resources.Load<Sprite>("FigmaUI/Tombol Mulai");
+            if (mSprite != null)
+            {
+                mImg.sprite = mSprite;
+                mImg.preserveAspect = true;
+                mImg.color = Color.white;
+            }
+            lobbyStartBtn = mulaiObj.AddComponent<Button>();
+            lobbyStartBtn.onClick.AddListener(() =>
+            {
+                if (CareAudioManager.Instance != null) CareAudioManager.Instance.PlayTransitionSFX();
+                if (GameFlowManager.Instance != null) GameFlowManager.Instance.OpenStageMap();
             });
 
             panel.SetActive(false);
@@ -902,75 +971,82 @@ namespace CARE.Core
 
         private void BuildAnimalCard(Transform container, float posX, string animalKey, string animalName, string stageTag, out Image cardImg, out Text statusTxt)
         {
-            GameObject cardObj = CreateUIBox("Card_" + animalKey, container, new Color(0.1f, 0.18f, 0.14f, 0.95f));
-            RectTransform cardRT = cardObj.GetComponent<RectTransform>();
-            cardRT.sizeDelta = new Vector2(360, 440);
-            cardRT.anchoredPosition = new Vector2(posX, 0);
-
-            // Animal Preview Image
-            GameObject imgObj = new GameObject("AnimalPreview");
-            imgObj.transform.SetParent(cardObj.transform, false);
-            RectTransform imgRT = imgObj.AddComponent<RectTransform>();
-            imgRT.sizeDelta = new Vector2(240, 210);
-            imgRT.anchoredPosition = new Vector2(0, 85);
-            cardImg = imgObj.AddComponent<Image>();
-            cardImg.preserveAspect = true;
-
-            // Name
-            CreateUIText("AnimalName", cardObj.transform, animalName, 24, Color.white, FontStyle.Bold, new Vector2(0, -45), new Vector2(320, 35));
-
-            // Status
-            statusTxt = CreateUIText("AnimalStatus", cardObj.transform, "🔒 Terancam di " + stageTag, 18, new Color(0.95f, 0.5f, 0.4f), FontStyle.Normal, new Vector2(0, -85), new Vector2(320, 30));
-
-            // Button View Encyclopedia
-            string key = animalKey;
-            CreateUIButton("BtnView", cardObj.transform, "📖 Buka Info Satwa", new Vector2(0, -150), new Vector2(260, 48), new Color(0.18f, 0.48f, 0.38f), () =>
-            {
-                if (EncyclopediaManager.Instance != null) EncyclopediaManager.Instance.OpenEncyclopedia(key);
-            });
+            cardImg = null;
+            statusTxt = null;
         }
 
         public void UpdateLobbyUI()
         {
-            if (CareStoryDatabase.Animals == null) return;
-
-            int unlockedCount = 0;
-            foreach (var a in CareStoryDatabase.Animals)
+            if (lobbyBgImage != null)
             {
-                if (a.isUnlocked) unlockedCount++;
+                bool l1Done = CareSaveManager.Instance != null && CareSaveManager.Instance.CurrentStage >= 2;
+                bool l2Done = CareSaveManager.Instance != null && CareSaveManager.Instance.CurrentStage >= 3;
 
-                if (a.animalKey == "rusa_timor" && rusaCardImage != null && rusaCardStatus != null)
-                {
-                    rusaCardImage.sprite = Resources.Load<Sprite>(a.isUnlocked ? "TemporaryAssets/Animals/rusa_timor" : "TemporaryAssets/Animals/rusa_timor_silhouette");
-                    rusaCardStatus.text = a.isUnlocked ? "✔ Berhasil Diselamatkan!" : "🔒 Terancam di Stage 1";
-                    rusaCardStatus.color = a.isUnlocked ? new Color(0.4f, 0.95f, 0.5f) : new Color(0.95f, 0.5f, 0.4f);
-                }
-                else if (a.animalKey == "orangutan" && orangutanCardImage != null && orangutanCardStatus != null)
-                {
-                    orangutanCardImage.sprite = Resources.Load<Sprite>(a.isUnlocked ? "TemporaryAssets/Animals/orangutan" : "TemporaryAssets/Animals/orangutan_silhouette");
-                    orangutanCardStatus.text = a.isUnlocked ? "✔ Berhasil Diselamatkan!" : "🔒 Terancam di Stage 2";
-                    orangutanCardStatus.color = a.isUnlocked ? new Color(0.4f, 0.95f, 0.5f) : new Color(0.95f, 0.5f, 0.4f);
-                }
-                else if (a.animalKey == "gajah_asia" && gajahCardImage != null && gajahCardStatus != null)
-                {
-                    gajahCardImage.sprite = Resources.Load<Sprite>(a.isUnlocked ? "TemporaryAssets/Animals/gajah_asia" : "TemporaryAssets/Animals/gajah_asia_silhouette");
-                    gajahCardStatus.text = a.isUnlocked ? "✔ Berhasil Diselamatkan!" : "🔒 Terancam di Stage 3";
-                    gajahCardStatus.color = a.isUnlocked ? new Color(0.4f, 0.95f, 0.5f) : new Color(0.95f, 0.5f, 0.4f);
-                }
+                Sprite activeMap = null;
+                if (l2Done) activeMap = Resources.Load<Sprite>("FigmaUI/Map Setelah Lvl 2");
+                else if (l1Done) activeMap = Resources.Load<Sprite>("FigmaUI/Map Setelah Lvl 1");
+                else activeMap = Resources.Load<Sprite>("FigmaUI/Map Awal");
+
+                if (activeMap != null) lobbyBgImage.sprite = activeMap;
             }
 
-            if (lobbyProgressText != null)
+            // Update Orangutan Button
+            if (orangutanBtnImage != null)
             {
-                lobbyProgressText.text = $"Satwa Terselamatkan: {unlockedCount} / {CareStoryDatabase.Animals.Count}";
+                bool orangutanUnlocked = CareSaveManager.Instance != null &&
+                    (CareSaveManager.Instance.CurrentStage >= 2 || CareSaveManager.Instance.Data.unlockedAnimals.Contains("orangutan"));
+                Sprite oSprite = Resources.Load<Sprite>(orangutanUnlocked ? "FigmaUI/Tombol Orangutan" : "FigmaUI/(LOCKED) Orangutan");
+                if (oSprite != null) orangutanBtnImage.sprite = oSprite;
+            }
+
+            // Update Gajah Asia Button
+            if (gajahBtnImage != null)
+            {
+                bool gajahUnlocked = CareSaveManager.Instance != null &&
+                    (CareSaveManager.Instance.CurrentStage >= 3 || CareSaveManager.Instance.Data.unlockedAnimals.Contains("gajah_asia"));
+                Sprite gSprite = Resources.Load<Sprite>(gajahUnlocked ? "FigmaUI/Tombol Gajah Asia" : "FigmaUI/(LOCKED) Gajah Asia");
+                if (gSprite != null) gajahBtnImage.sprite = gSprite;
             }
         }
 
         private GameObject BuildStageMapPanel(Transform parent)
         {
-            // Figma Frame 1000007219: Deep Blue Background #035ca0
-            GameObject panel = CreateFullScreenPanel("StageMapPanel", parent, new Color(0.012f, 0.36f, 0.627f, 1f));
+            // Figma "Pilih Levelmu!" (Frame 1000007219): Background Level.png
+            GameObject panel = CreateFullScreenPanel("StageMapPanel", parent, Color.black);
+            Image bgImg = panel.GetComponent<Image>();
+            Sprite lvlBg = Resources.Load<Sprite>("FigmaUI/Background Level");
+            if (lvlBg != null)
+            {
+                bgImg.sprite = lvlBg;
+                bgImg.color = Color.white;
+            }
 
-            // Top Header: Title "Pilih Levelmu!" in Lilita One font with drop shadow
+            // Back button top-left (Tombol Back.png)
+            GameObject backObj = new GameObject("BtnBackLobby", typeof(RectTransform));
+            backObj.transform.SetParent(panel.transform, false);
+            RectTransform backRT = backObj.GetComponent<RectTransform>();
+            backRT.anchorMin = new Vector2(0f, 1f);
+            backRT.anchorMax = new Vector2(0f, 1f);
+            backRT.pivot = new Vector2(0f, 1f);
+            backRT.anchoredPosition = new Vector2(40f, -30f);
+            backRT.sizeDelta = new Vector2(110f, 63f);
+
+            Image backImg = backObj.AddComponent<Image>();
+            Sprite bSprite = Resources.Load<Sprite>("FigmaUI/Tombol Back");
+            if (bSprite != null)
+            {
+                backImg.sprite = bSprite;
+                backImg.preserveAspect = true;
+                backImg.color = Color.white;
+            }
+            stageMapBackBtn = backObj.AddComponent<Button>();
+            stageMapBackBtn.onClick.AddListener(() =>
+            {
+                if (CareAudioManager.Instance != null) CareAudioManager.Instance.PlayTransitionSFX();
+                if (GameFlowManager.Instance != null) GameFlowManager.Instance.ShowLobbyRestorasi();
+            });
+
+            // Title: "Pilih Levelmu!"
             GameObject titleObj = new GameObject("PilihLevelmuTitle", typeof(RectTransform));
             titleObj.transform.SetParent(panel.transform, false);
             RectTransform titleRT = titleObj.GetComponent<RectTransform>();
@@ -993,43 +1069,6 @@ namespace CARE.Core
             shadow.effectColor = new Color(0f, 0.12f, 0.28f, 0.95f);
             shadow.effectDistance = new Vector2(3f, -4f);
 
-            // Back button on top-left returning to Title Screen
-            GameObject backObj = new GameObject("BtnBackTitle", typeof(RectTransform));
-            backObj.transform.SetParent(panel.transform, false);
-            RectTransform backRT = backObj.GetComponent<RectTransform>();
-            backRT.anchorMin = new Vector2(0f, 1f);
-            backRT.anchorMax = new Vector2(0f, 1f);
-            backRT.pivot = new Vector2(0f, 1f);
-            backRT.anchoredPosition = new Vector2(40, -35);
-            backRT.sizeDelta = new Vector2(65, 65);
-
-            Image backImg = backObj.AddComponent<Image>();
-            backImg.color = new Color(0.01f, 0.18f, 0.32f, 0.92f);
-            backImg.raycastTarget = true;
-
-            Button backBtn = backObj.AddComponent<Button>();
-            backBtn.targetGraphic = backImg;
-            backBtn.onClick.AddListener(() =>
-            {
-                if (CareAudioManager.Instance != null) CareAudioManager.Instance.PlayTransitionSFX();
-                if (GameFlowManager.Instance != null) GameFlowManager.Instance.ShowTitleScreen();
-            });
-
-            GameObject backIcon = new GameObject("BackIcon", typeof(RectTransform));
-            backIcon.transform.SetParent(backObj.transform, false);
-            RectTransform biRT = backIcon.GetComponent<RectTransform>();
-            biRT.anchorMin = Vector2.zero;
-            biRT.anchorMax = Vector2.one;
-            biRT.offsetMin = Vector2.zero;
-            biRT.offsetMax = Vector2.zero;
-            Text biText = backIcon.AddComponent<Text>();
-            biText.text = "⬅";
-            biText.font = gameFont;
-            biText.fontSize = 32;
-            biText.alignment = TextAnchor.MiddleCenter;
-            biText.color = Color.white;
-            biText.raycastTarget = false;
-
             // Cards Container
             GameObject cardsContainer = new GameObject("CardsContainer", typeof(RectTransform));
             cardsContainer.transform.SetParent(panel.transform, false);
@@ -1040,15 +1079,42 @@ namespace CARE.Core
             ccRT.anchoredPosition = new Vector2(0, -30);
             ccRT.sizeDelta = new Vector2(1200, 520);
 
-            // 3 Level Cards from Figma Frame 1000007219
+            // 3 Level Cards from Figma exports (Level 1.png, Level 2.png, Level 3.png)
             // Card 1: Level 1 - "Selamatkan Orangutan!"
-            level1CardObj = BuildFigmaLevelCard(cardsContainer.transform, -390, 1, "LEVEL 1", "Selamatkan Orangutan!", "TemporaryAssets/Animals/orangutan", new Color(0.75f, 0.60f, 0.34f), new Color(0.29f, 0.22f, 0.11f), new Color(0f, 0.17f, 0.31f), out _, out _, out _);
+            level1CardObj = new GameObject("LevelCard_1", typeof(RectTransform));
+            level1CardObj.transform.SetParent(cardsContainer.transform, false);
+            RectTransform c1RT = level1CardObj.GetComponent<RectTransform>();
+            c1RT.anchoredPosition = new Vector2(-380f, 0f);
+            c1RT.sizeDelta = new Vector2(340f, 465f);
+            level1CardImg = level1CardObj.AddComponent<Image>();
+            level1CardImg.sprite = Resources.Load<Sprite>("FigmaUI/Level 1");
+            level1CardImg.preserveAspect = true;
+            level1CardBtn = level1CardObj.AddComponent<Button>();
+            level1CardBtn.onClick.AddListener(() => OnLevelCardClicked(1, "orangutan"));
 
             // Card 2: Level 2 - "Selamatkan Gajah Asia!"
-            level2CardObj = BuildFigmaLevelCard(cardsContainer.transform, 0, 2, "LEVEL 2", "Selamatkan Gajah Asia!", "TemporaryAssets/Animals/gajah_asia", new Color(0f, 0.65f, 0.08f), new Color(0f, 0.22f, 0.02f), new Color(0f, 0.17f, 0.31f), out level2LockOverlay, out level2StartBtn, out level2BtnText);
+            level2CardObj = new GameObject("LevelCard_2", typeof(RectTransform));
+            level2CardObj.transform.SetParent(cardsContainer.transform, false);
+            RectTransform c2RT = level2CardObj.GetComponent<RectTransform>();
+            c2RT.anchoredPosition = new Vector2(0f, 0f);
+            c2RT.sizeDelta = new Vector2(340f, 465f);
+            level2CardImg = level2CardObj.AddComponent<Image>();
+            level2CardImg.sprite = Resources.Load<Sprite>("FigmaUI/Level 2");
+            level2CardImg.preserveAspect = true;
+            level2CardBtn = level2CardObj.AddComponent<Button>();
+            level2CardBtn.onClick.AddListener(() => OnLevelCardClicked(2, "gajah_asia"));
 
             // Card 3: Level 3 - "Kalahkan Dr. Sawit Man!"
-            level3CardObj = BuildFigmaLevelCard(cardsContainer.transform, 390, 3, "LEVEL 3", "Kalahkan Dr. Sawit Man!", "TemporaryAssets/Characters/doctor_sawit_man", new Color(0.74f, 0f, 0f), new Color(0.22f, 0f, 0f), new Color(0.31f, 0f, 0f), out level3LockOverlay, out level3StartBtn, out level3BtnText);
+            level3CardObj = new GameObject("LevelCard_3", typeof(RectTransform));
+            level3CardObj.transform.SetParent(cardsContainer.transform, false);
+            RectTransform c3RT = level3CardObj.GetComponent<RectTransform>();
+            c3RT.anchoredPosition = new Vector2(380f, 0f);
+            c3RT.sizeDelta = new Vector2(340f, 465f);
+            level3CardImg = level3CardObj.AddComponent<Image>();
+            level3CardImg.sprite = Resources.Load<Sprite>("FigmaUI/Level 3");
+            level3CardImg.preserveAspect = true;
+            level3CardBtn = level3CardObj.AddComponent<Button>();
+            level3CardBtn.onClick.AddListener(() => OnLevelCardClicked(3, "doctor_sawit_man"));
 
             UpdateStageMapUI();
 
@@ -1070,87 +1136,10 @@ namespace CARE.Core
             out Button startButton,
             out Text startBtnText)
         {
-            // Outer Border
-            GameObject borderObj = CreateUIBox($"LevelCard_{levelNum}", container, borderColor);
-            RectTransform bRT = borderObj.GetComponent<RectTransform>();
-            bRT.sizeDelta = new Vector2(350, 480);
-            bRT.anchoredPosition = new Vector2(posX, 0);
-
-            // Inner Fill Box
-            GameObject fillObj = CreateUIBox("CardFill", borderObj.transform, cardFillColor);
-            RectTransform fRT = fillObj.GetComponent<RectTransform>();
-            fRT.anchorMin = Vector2.zero;
-            fRT.anchorMax = Vector2.one;
-            fRT.offsetMin = new Vector2(6, 6);
-            fRT.offsetMax = new Vector2(-6, -6);
-
-            // Top Badge (Pill)
-            GameObject badgeObj = CreateUIBox("LevelBadge", fillObj.transform, badgeBgColor);
-            RectTransform badgeRT = badgeObj.GetComponent<RectTransform>();
-            badgeRT.anchorMin = new Vector2(0.5f, 1f);
-            badgeRT.anchorMax = new Vector2(0.5f, 1f);
-            badgeRT.pivot = new Vector2(0.5f, 1f);
-            badgeRT.anchoredPosition = new Vector2(0, -18);
-            badgeRT.sizeDelta = new Vector2(160, 38);
-
-            Text bTxt = CreateUIText("BadgeLabel", badgeObj.transform, badgeText, 18, Color.white, FontStyle.Bold, Vector2.zero, new Vector2(160, 38));
-            bTxt.alignment = TextAnchor.MiddleCenter;
-
-            // Title Label ("Selamatkan Orangutan!", etc.)
-            Text tTxt = CreateUIText("TitleLabel", fillObj.transform, titleText, 22, Color.white, FontStyle.Bold, new Vector2(0, 150), new Vector2(310, 55));
-            tTxt.alignment = TextAnchor.MiddleCenter;
-            Shadow tShadow = tTxt.gameObject.AddComponent<Shadow>();
-            tShadow.effectColor = new Color(0f, 0f, 0f, 0.6f);
-            tShadow.effectDistance = new Vector2(1f, -2f);
-
-            // Character / Animal Artwork
-            GameObject artObj = new GameObject("Artwork", typeof(RectTransform));
-            artObj.transform.SetParent(fillObj.transform, false);
-            RectTransform artRT = artObj.GetComponent<RectTransform>();
-            artRT.anchorMin = new Vector2(0.5f, 0.5f);
-            artRT.anchorMax = new Vector2(0.5f, 0.5f);
-            artRT.pivot = new Vector2(0.5f, 0.5f);
-            artRT.anchoredPosition = new Vector2(0, 20);
-            artRT.sizeDelta = new Vector2(240, 210);
-
-            Image artImg = artObj.AddComponent<Image>();
-            artImg.sprite = Resources.Load<Sprite>(spritePath);
-            artImg.preserveAspect = true;
-            artImg.raycastTarget = false;
-
-            // Action Button at Bottom
-            int lvl = levelNum;
-            string animalKey = levelNum == 1 ? "orangutan" : (levelNum == 2 ? "gajah_asia" : "harimau");
-            string btnLabel = levelNum == 3 ? "▶ HADAPI BOSS" : "▶ MULAI";
-            Color btnColor = levelNum == 3 ? new Color(0.65f, 0.12f, 0.12f) : new Color(0.18f, 0.70f, 0.28f);
-
-            startButton = CreateUIButton("BtnStart", fillObj.transform, btnLabel, new Vector2(0, -170), new Vector2(280, 56), btnColor, () =>
-            {
-                OnLevelCardClicked(lvl, animalKey);
-            });
-            startBtnText = startButton.GetComponentInChildren<Text>();
-
-            // Lock Overlay (for Level 2 and 3)
-            lockOverlay = CreateUIBox("LockOverlay", fillObj.transform, new Color(0f, 0f, 0f, 0.72f));
-            RectTransform lockRT = lockOverlay.GetComponent<RectTransform>();
-            lockRT.anchorMin = Vector2.zero;
-            lockRT.anchorMax = Vector2.one;
-            lockRT.offsetMin = Vector2.zero;
-            lockRT.offsetMax = Vector2.zero;
-
-            Text lockTxt = CreateUIText("LockLabel", lockOverlay.transform, "🔒 TERKUNCI\n<size=16>Selesaikan level sebelumnya</size>", 22, new Color(1f, 0.85f, 0.85f), FontStyle.Bold, Vector2.zero, new Vector2(300, 100));
-            lockTxt.alignment = TextAnchor.MiddleCenter;
-            lockOverlay.SetActive(false);
-
-            // Card Click Trigger
-            Button cardClickBtn = fillObj.AddComponent<Button>();
-            cardClickBtn.targetGraphic = fillObj.GetComponent<Image>();
-            cardClickBtn.onClick.AddListener(() =>
-            {
-                OnLevelCardClicked(lvl, animalKey);
-            });
-
-            return borderObj;
+            lockOverlay = null;
+            startButton = null;
+            startBtnText = null;
+            return null;
         }
 
         private void OnLevelCardClicked(int levelNum, string animalKey)
@@ -1185,18 +1174,16 @@ namespace CARE.Core
             bool l3Unlocked = CareSaveManager.Instance != null &&
                 (CareSaveManager.Instance.CurrentStage >= 3 || CareSaveManager.Instance.Data.unlockedAnimals.Contains("gajah_asia"));
 
-            if (level2LockOverlay != null) level2LockOverlay.SetActive(!l2Unlocked);
-            if (level2StartBtn != null)
+            if (level2CardImg != null)
             {
-                level2StartBtn.interactable = l2Unlocked;
-                if (level2BtnText != null) level2BtnText.text = l2Unlocked ? "▶ MULAI" : "🔒 TERKUNCI";
+                Sprite s2 = Resources.Load<Sprite>(l2Unlocked ? "FigmaUI/Level 2" : "FigmaUI/(LOCKED) Level 2");
+                if (s2 != null) level2CardImg.sprite = s2;
             }
 
-            if (level3LockOverlay != null) level3LockOverlay.SetActive(!l3Unlocked);
-            if (level3StartBtn != null)
+            if (level3CardImg != null)
             {
-                level3StartBtn.interactable = l3Unlocked;
-                if (level3BtnText != null) level3BtnText.text = l3Unlocked ? "▶ HADAPI BOSS" : "🔒 TERKUNCI";
+                Sprite s3 = Resources.Load<Sprite>(l3Unlocked ? "FigmaUI/Level 3" : "FigmaUI/(LOCKED) Level 3");
+                if (s3 != null) level3CardImg.sprite = s3;
             }
         }
 
@@ -1205,39 +1192,64 @@ namespace CARE.Core
         private GameObject BuildDossierModal(Transform parent)
         {
             // Fullscreen Dark Backdrop
-            GameObject modal = CreateFullScreenPanel("DossierModal", parent, new Color(0f, 0f, 0f, 0.82f));
+            GameObject modal = CreateFullScreenPanel("DossierModal", parent, new Color(0f, 0f, 0f, 0.85f));
 
-            // Main Card Window
-            GameObject cardObj = CreateUIBox("ModalCard", modal.transform, new Color(0.06f, 0.14f, 0.09f, 0.98f));
+            // Main Card Window using Figma "Box Info.png"
+            GameObject cardObj = new GameObject("ModalCard", typeof(RectTransform));
+            cardObj.transform.SetParent(modal.transform, false);
             RectTransform cardRT = cardObj.GetComponent<RectTransform>();
-            cardRT.sizeDelta = new Vector2(980, 620);
+            cardRT.sizeDelta = new Vector2(980, 560);
             cardRT.anchoredPosition = Vector2.zero;
 
-            // Border Outline
-            Outline cardOutline = cardObj.AddComponent<Outline>();
-            cardOutline.effectColor = new Color(0.18f, 0.65f, 0.32f, 1f);
-            cardOutline.effectDistance = new Vector2(4f, -4f);
-
-            // Close button (X) top-right
-            CreateUIButton("BtnCloseDossier", cardObj.transform, "✕ TUTUP", new Vector2(410, 260), new Vector2(130, 44), new Color(0.6f, 0.2f, 0.2f), () =>
+            Image cardImg = cardObj.AddComponent<Image>();
+            Sprite boxSprite = Resources.Load<Sprite>("FigmaUI/Box Info");
+            if (boxSprite != null)
             {
-                CloseDossierModal();
-            });
+                cardImg.sprite = boxSprite;
+                cardImg.preserveAspect = true;
+                cardImg.color = Color.white;
+            }
+            else
+            {
+                cardImg.color = new Color(0.06f, 0.14f, 0.09f, 0.98f);
+            }
+
+            // Close button (Figma Tombol X.png) top-right
+            GameObject closeObj = new GameObject("BtnCloseDossier", typeof(RectTransform));
+            closeObj.transform.SetParent(cardObj.transform, false);
+            RectTransform closeRT = closeObj.GetComponent<RectTransform>();
+            closeRT.anchorMin = new Vector2(1f, 1f);
+            closeRT.anchorMax = new Vector2(1f, 1f);
+            closeRT.pivot = new Vector2(1f, 1f);
+            closeRT.anchoredPosition = new Vector2(-25f, -20f);
+            closeRT.sizeDelta = new Vector2(48f, 48f);
+
+            Image closeImg = closeObj.AddComponent<Image>();
+            Sprite xSprite = Resources.Load<Sprite>("FigmaUI/Tombol X");
+            if (xSprite != null)
+            {
+                closeImg.sprite = xSprite;
+                closeImg.preserveAspect = true;
+                closeImg.color = Color.white;
+            }
+            Button closeBtn = closeObj.AddComponent<Button>();
+            closeBtn.onClick.AddListener(() => CloseDossierModal());
 
             // Header: Common Name & Scientific Name
-            dossierCommonNameText = CreateUIText("CommonName", cardObj.transform, "ORANGUTAN", 34, Color.white, FontStyle.Bold, new Vector2(-120, 265), new Vector2(650, 46));
-            dossierScientificNameText = CreateUIText("ScientificName", cardObj.transform, "Pongo pygmaeus", 20, new Color(1f, 0.85f, 0.35f), FontStyle.Italic, new Vector2(-120, 225), new Vector2(650, 32));
+            dossierCommonNameText = CreateUIText("CommonName", cardObj.transform, "ORANGUTAN", 32, Color.white, FontStyle.Bold, new Vector2(-120, 220), new Vector2(650, 44));
+            dossierScientificNameText = CreateUIText("ScientificName", cardObj.transform, "Pongo pygmaeus", 18, new Color(1f, 0.85f, 0.35f), FontStyle.Italic, new Vector2(-120, 185), new Vector2(650, 30));
 
-            // Left Side: Artwork Container
-            GameObject previewBox = CreateUIBox("ArtworkFrame", cardObj.transform, new Color(0.04f, 0.09f, 0.06f, 1f));
+            // Left Side: Artwork Container (Gambar Hewan dari Figma)
+            GameObject previewBox = new GameObject("ArtworkFrame", typeof(RectTransform));
+            previewBox.transform.SetParent(cardObj.transform, false);
             RectTransform pbRT = previewBox.GetComponent<RectTransform>();
-            pbRT.sizeDelta = new Vector2(300, 300);
-            pbRT.anchoredPosition = new Vector2(-300, 30);
+            pbRT.sizeDelta = new Vector2(280, 280);
+            pbRT.anchoredPosition = new Vector2(-290, 10);
 
             GameObject previewObj = new GameObject("AnimalPreviewImage", typeof(RectTransform));
             previewObj.transform.SetParent(previewBox.transform, false);
             RectTransform prRT = previewObj.GetComponent<RectTransform>();
-            prRT.sizeDelta = new Vector2(270, 270);
+            prRT.sizeDelta = new Vector2(260, 260);
             prRT.anchoredPosition = Vector2.zero;
             dossierPreviewImage = previewObj.AddComponent<Image>();
             dossierPreviewImage.preserveAspect = true;
@@ -1245,29 +1257,29 @@ namespace CARE.Core
             // Conservation Status Tag
             GameObject statusBadge = CreateUIBox("StatusBadge", cardObj.transform, new Color(0.82f, 0.33f, 0f, 1f));
             RectTransform sbRT = statusBadge.GetComponent<RectTransform>();
-            sbRT.sizeDelta = new Vector2(300, 38);
-            sbRT.anchoredPosition = new Vector2(-300, -150);
+            sbRT.sizeDelta = new Vector2(280, 36);
+            sbRT.anchoredPosition = new Vector2(-290, -155);
 
-            dossierStatusText = CreateUIText("StatusText", statusBadge.transform, "Status: Kritis / Sangat Terancam Punah (CR)", 15, Color.white, FontStyle.Bold, Vector2.zero, new Vector2(290, 38));
+            dossierStatusText = CreateUIText("StatusText", statusBadge.transform, "Status: Sangat Terancam Punah (CR)", 14, Color.white, FontStyle.Bold, Vector2.zero, new Vector2(270, 36));
             dossierStatusText.alignment = TextAnchor.MiddleCenter;
 
-            // Right Side: Tabs Container
+            // Right Side: Tab Buttons (Info, Taksonomi)
             GameObject tabDampakObj = CreateUIBox("TabDampak", cardObj.transform, new Color(0.18f, 0.65f, 0.32f, 1f));
             RectTransform tdRT = tabDampakObj.GetComponent<RectTransform>();
-            tdRT.sizeDelta = new Vector2(270, 44);
-            tdRT.anchoredPosition = new Vector2(35, 175);
+            tdRT.sizeDelta = new Vector2(250, 40);
+            tdRT.anchoredPosition = new Vector2(40, 140);
             dossierTabDampakBg = tabDampakObj.GetComponent<Image>();
-            dossierTabDampakText = CreateUIText("Label", tabDampakObj.transform, "Dampak Karhutla", 18, Color.white, FontStyle.Bold, Vector2.zero, new Vector2(270, 44));
+            dossierTabDampakText = CreateUIText("Label", tabDampakObj.transform, "Dampak Karhutla", 16, Color.white, FontStyle.Bold, Vector2.zero, new Vector2(250, 40));
             dossierTabDampakText.alignment = TextAnchor.MiddleCenter;
             Button tdBt = tabDampakObj.AddComponent<Button>();
             tdBt.onClick.AddListener(() => SetDossierTab(0));
 
             GameObject tabTaksonomiObj = CreateUIBox("TabTaksonomi", cardObj.transform, new Color(0.12f, 0.25f, 0.18f, 1f));
             RectTransform ttRT = tabTaksonomiObj.GetComponent<RectTransform>();
-            ttRT.sizeDelta = new Vector2(270, 44);
-            ttRT.anchoredPosition = new Vector2(315, 175);
+            ttRT.sizeDelta = new Vector2(250, 40);
+            ttRT.anchoredPosition = new Vector2(300, 140);
             dossierTabTaksonomiBg = tabTaksonomiObj.GetComponent<Image>();
-            dossierTabTaksonomiText = CreateUIText("Label", tabTaksonomiObj.transform, "Taksonomi & Habitat", 18, new Color(0.75f, 0.85f, 0.75f), FontStyle.Bold, Vector2.zero, new Vector2(270, 44));
+            dossierTabTaksonomiText = CreateUIText("Label", tabTaksonomiObj.transform, "Taksonomi & Habitat", 16, new Color(0.75f, 0.85f, 0.75f), FontStyle.Bold, Vector2.zero, new Vector2(250, 40));
             dossierTabTaksonomiText.alignment = TextAnchor.MiddleCenter;
             Button ttBt = tabTaksonomiObj.AddComponent<Button>();
             ttBt.onClick.AddListener(() => SetDossierTab(1));
@@ -1275,16 +1287,16 @@ namespace CARE.Core
             // Right Side: Content Description Box
             GameObject descBox = CreateUIBox("DescBox", cardObj.transform, new Color(0.04f, 0.09f, 0.06f, 0.95f));
             RectTransform descBoxRT = descBox.GetComponent<RectTransform>();
-            descBoxRT.sizeDelta = new Vector2(550, 240);
-            descBoxRT.anchoredPosition = new Vector2(175, 15);
+            descBoxRT.sizeDelta = new Vector2(530, 200);
+            descBoxRT.anchoredPosition = new Vector2(170, 0);
 
-            dossierDescText = CreateUIText("DescBody", descBox.transform, "", 17, new Color(0.92f, 0.96f, 0.92f), FontStyle.Normal, Vector2.zero, new Vector2(510, 210));
+            dossierDescText = CreateUIText("DescBody", descBox.transform, "", 16, new Color(0.92f, 0.96f, 0.92f), FontStyle.Normal, Vector2.zero, new Vector2(500, 180));
             dossierDescText.alignment = TextAnchor.UpperLeft;
             dossierDescText.horizontalOverflow = HorizontalWrapMode.Wrap;
             dossierDescText.verticalOverflow = VerticalWrapMode.Truncate;
 
             // Bottom Right: Big Green Start Mission Button ("MULAI")
-            dossierStartBtn = CreateUIButton("BtnStartMission", cardObj.transform, "▶ MULAI MISI", new Vector2(175, -150), new Vector2(300, 60), new Color(0.18f, 0.75f, 0.28f), () =>
+            dossierStartBtn = CreateUIButton("BtnStartMission", cardObj.transform, "▶ MULAI", new Vector2(170, -155), new Vector2(260, 52), new Color(0.18f, 0.75f, 0.28f), () =>
             {
                 OnDossierStartClicked();
             });
@@ -1299,36 +1311,55 @@ namespace CARE.Core
             dossierSelectedAnimal = animalKey;
             dossierSelectedTab = 0;
 
-            if (stageNum == 1)
+            if (animalKey == "harimau")
+            {
+                if (dossierCommonNameText != null) dossierCommonNameText.text = "HARIMAU SUMATERA";
+                if (dossierScientificNameText != null) dossierScientificNameText.text = "Panthera tigris sumatrae";
+                if (dossierStatusText != null) dossierStatusText.text = "Status: Kritis Terancam Punah (CR)";
+                if (dossierPreviewImage != null)
+                {
+                    Sprite s = Resources.Load<Sprite>("FigmaUI/Gambar Harimau Sumatera");
+                    if (s == null) s = Resources.Load<Sprite>("TemporaryAssets/Animals/harimau");
+                    dossierPreviewImage.sprite = s;
+                    dossierPreviewImage.color = Color.white;
+                }
+            }
+            else if (animalKey == "orangutan" || stageNum == 1)
             {
                 if (dossierCommonNameText != null) dossierCommonNameText.text = "ORANGUTAN";
                 if (dossierScientificNameText != null) dossierScientificNameText.text = "Pongo pygmaeus";
                 if (dossierStatusText != null) dossierStatusText.text = "Status: Sangat Terancam Punah (CR)";
                 if (dossierPreviewImage != null)
                 {
-                    dossierPreviewImage.sprite = Resources.Load<Sprite>("TemporaryAssets/Animals/orangutan");
+                    Sprite s = Resources.Load<Sprite>("FigmaUI/Gambar Orangutan");
+                    if (s == null) s = Resources.Load<Sprite>("TemporaryAssets/Animals/orangutan");
+                    dossierPreviewImage.sprite = s;
                     dossierPreviewImage.color = Color.white;
                 }
             }
-            else if (stageNum == 2)
+            else if (animalKey == "gajah_asia" || stageNum == 2)
             {
                 if (dossierCommonNameText != null) dossierCommonNameText.text = "GAJAH ASIA";
                 if (dossierScientificNameText != null) dossierScientificNameText.text = "Elephas maximus sumatranus";
                 if (dossierStatusText != null) dossierStatusText.text = "Status: Terancam Punah (EN)";
                 if (dossierPreviewImage != null)
                 {
-                    dossierPreviewImage.sprite = Resources.Load<Sprite>("TemporaryAssets/Animals/gajah_asia");
+                    Sprite s = Resources.Load<Sprite>("FigmaUI/Gambar Gajah Asia");
+                    if (s == null) s = Resources.Load<Sprite>("TemporaryAssets/Animals/gajah_asia");
+                    dossierPreviewImage.sprite = s;
                     dossierPreviewImage.color = Color.white;
                 }
             }
-            else if (stageNum == 3)
+            else if (animalKey == "doctor_sawit_man" || stageNum == 3)
             {
-                if (dossierCommonNameText != null) dossierCommonNameText.text = "DOCTOR SAWIT MAN & HARIMAU";
-                if (dossierScientificNameText != null) dossierScientificNameText.text = "Konfrontasi Pembalakan & Karhutla Ilegal";
-                if (dossierStatusText != null) dossierStatusText.text = "Misi: Konfrontasi Terakhir / Bos Final";
+                if (dossierCommonNameText != null) dossierCommonNameText.text = "DR. SAWIT MAN";
+                if (dossierScientificNameText != null) dossierScientificNameText.text = "Pembalak Liar & Dalang Karhutla";
+                if (dossierStatusText != null) dossierStatusText.text = "Target: Konfrontasi Terakhir";
                 if (dossierPreviewImage != null)
                 {
-                    dossierPreviewImage.sprite = Resources.Load<Sprite>("TemporaryAssets/Characters/doctor_sawit_man");
+                    Sprite s = Resources.Load<Sprite>("TemporaryAssets/Characters/doctor_sawit_man_throw");
+                    if (s == null) s = Resources.Load<Sprite>("TemporaryAssets/Characters/doctor_sawit_man");
+                    dossierPreviewImage.sprite = s;
                     dossierPreviewImage.color = Color.white;
                 }
             }
@@ -1363,6 +1394,7 @@ namespace CARE.Core
 
             RefreshDossierTabContent();
         }
+
 
         private void RefreshDossierTabContent()
         {

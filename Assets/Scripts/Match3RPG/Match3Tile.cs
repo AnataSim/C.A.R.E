@@ -74,8 +74,17 @@ namespace CARE.Gameplay
 
             // 1. Outer Frame / Bevel Border
             borderImage = GetComponent<Image>();
-            // Darker shade for crisp bevel border
-            borderImage.color = new Color(themeColor.r * 0.45f, themeColor.g * 0.45f, themeColor.b * 0.45f, 0.98f);
+            if (sprite != null)
+            {
+                borderImage.sprite = sprite;
+                borderImage.color = Color.white;
+                borderImage.preserveAspect = true;
+            }
+            else
+            {
+                borderImage.sprite = null;
+                borderImage.color = new Color(themeColor.r * 0.45f, themeColor.g * 0.45f, themeColor.b * 0.45f, 0.98f);
+            }
             borderImage.raycastTarget = true;
 
             // 2. Selection Glow / Outline
@@ -115,7 +124,7 @@ namespace CARE.Gameplay
             glossImage.color = new Color(1f, 1f, 1f, 0.32f);
             glossImage.raycastTarget = false;
 
-            // 5. Item Sprite Icon (Criminal Case Asset if available)
+            // 5. Item Sprite Icon
             GameObject iconObj = new GameObject("Icon", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
             iconObj.transform.SetParent(innerObj.transform, false);
             RectTransform iconRT = iconObj.GetComponent<RectTransform>();
@@ -127,18 +136,7 @@ namespace CARE.Gameplay
             iconImage.preserveAspect = true;
             iconImage.raycastTarget = false;
 
-            if (sprite != null)
-            {
-                iconImage.sprite = sprite;
-                iconImage.color = Color.white;
-                iconObj.SetActive(true);
-            }
-            else
-            {
-                iconObj.SetActive(false);
-            }
-
-            // 6. Placeholder Candy Symbol (Bold Emoji / Gem Symbol)
+            // 6. Placeholder Candy Symbol
             GameObject symObj = new GameObject("SymbolText", typeof(RectTransform));
             symObj.transform.SetParent(innerObj.transform, false);
             RectTransform symRT = symObj.GetComponent<RectTransform>();
@@ -150,11 +148,21 @@ namespace CARE.Gameplay
             symbolText = symObj.AddComponent<Text>();
             symbolText.font = defaultFont;
             symbolText.text = symbol;
-            symbolText.fontSize = (sprite != null) ? 22 : 36;
+            symbolText.fontSize = 36;
             symbolText.fontStyle = FontStyle.Bold;
-            symbolText.alignment = (sprite != null) ? TextAnchor.LowerRight : TextAnchor.MiddleCenter;
-            symbolText.color = (sprite != null) ? new Color(1f, 1f, 1f, 0.9f) : Color.white;
+            symbolText.alignment = TextAnchor.MiddleCenter;
+            symbolText.color = Color.white;
             symbolText.raycastTarget = false;
+
+            // If genuine Figma BALOK sprite is present, use it directly as the tile face
+            if (sprite != null)
+            {
+                innerObj.SetActive(false);
+            }
+            else
+            {
+                innerObj.SetActive(true);
+            }
 
             SetSelected(false);
         }
