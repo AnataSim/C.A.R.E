@@ -33,6 +33,7 @@ namespace CARE.Data
         private const string PREF_KEY_LEVEL = "CARE_CURRENT_LEVEL";
         private const string PREF_KEY_EXP = "CARE_TOTAL_EXP";
         private const string PREF_KEY_ANIMALS = "CARE_UNLOCKED_ANIMALS";
+        private const string PREF_KEY_COMPLETED_LEVELS = "CARE_COMPLETED_LEVELS";
 
         [SerializeField] private CareSaveData currentData = new CareSaveData();
 
@@ -105,12 +106,44 @@ namespace CARE.Data
                         }
                     }
                 }
+
+                string levelsStr = PlayerPrefs.GetString(PREF_KEY_COMPLETED_LEVELS, "");
+                if (!string.IsNullOrEmpty(levelsStr))
+                {
+                    string[] split = levelsStr.Split(',');
+                    foreach (var s in split)
+                    {
+                        if (!string.IsNullOrEmpty(s) && !currentData.completedLevels.Contains(s))
+                        {
+                            currentData.completedLevels.Add(s);
+                        }
+                    }
+                }
                 Debug.Log($"[CareSaveManager] Inisialisasi data dari PlayerPrefs. Prologue: {currentData.isPrologueCompleted}");
             }
 
             // Pastikan data list tidak null
             if (currentData.unlockedAnimals == null) currentData.unlockedAnimals = new List<string>();
             if (currentData.completedLevels == null) currentData.completedLevels = new List<string>();
+
+            // Validasi integritas progres:
+            // Level 2 HANYA boleh terbuka jika Level 1 ("Stage1_Level1") telah selesai diselesaikan.
+            // Level 3 HANYA boleh terbuka jika Level 2 ("Stage2_Level1") telah selesai diselesaikan.
+            bool stage1Completed = currentData.completedLevels.Contains("Stage1_Level1");
+            bool stage2Completed = currentData.completedLevels.Contains("Stage2_Level1");
+
+            if (!stage1Completed)
+            {
+                currentData.currentStage = 1;
+                currentData.currentLevel = 1;
+                currentData.unlockedAnimals.Remove("orangutan");
+                currentData.unlockedAnimals.Remove("gajah_asia");
+            }
+            else if (!stage2Completed)
+            {
+                if (currentData.currentStage > 2) currentData.currentStage = 2;
+                currentData.unlockedAnimals.Remove("gajah_asia");
+            }
 
             // Sinkronkan satwa terbuka ke CareStoryDatabase
             SyncAnimalsWithDatabase();
@@ -143,6 +176,7 @@ namespace CARE.Data
             PlayerPrefs.SetInt(PREF_KEY_LEVEL, currentData.currentLevel);
             PlayerPrefs.SetInt(PREF_KEY_EXP, currentData.totalExp);
             PlayerPrefs.SetString(PREF_KEY_ANIMALS, string.Join(",", currentData.unlockedAnimals));
+            PlayerPrefs.SetString(PREF_KEY_COMPLETED_LEVELS, string.Join(",", currentData.completedLevels));
             PlayerPrefs.Save();
         }
 
@@ -217,6 +251,21 @@ namespace CARE.Data
             SaveGame();
         }
 
+        public bool IsStageUnlocked(int stageNum)
+        {
+            if (stageNum <= 1) return true;
+            if (currentData == null || currentData.completedLevels == null) return false;
+            if (stageNum == 2) return currentData.completedLevels.Contains("Stage1_Level1");
+            if (stageNum == 3) return currentData.completedLevels.Contains("Stage2_Level1");
+            return false;
+        }
+
+        public bool IsLevelCompleted(int stage, int level = 1)
+        {
+            if (currentData == null || currentData.completedLevels == null) return false;
+            return currentData.completedLevels.Contains($"Stage{stage}_Level{level}");
+        }
+
         public void MarkLevelCompleted(int stage, int level)
         {
             if (currentData == null) currentData = new CareSaveData();
@@ -225,7 +274,12 @@ namespace CARE.Data
             {
                 currentData.completedLevels.Add(key);
             }
+            if (stage + 1 > currentData.currentStage)
+            {
+                currentData.currentStage = stage + 1;
+            }
             SaveGame();
+            Debug.Log($"[CareSaveManager] Level {key} ditandai selesai! Tahap berikutnya terbuka.");
         }
 
         private void SyncAnimalsWithDatabase()
@@ -259,6 +313,7 @@ namespace CARE.Data
             PlayerPrefs.DeleteKey(PREF_KEY_LEVEL);
             PlayerPrefs.DeleteKey(PREF_KEY_EXP);
             PlayerPrefs.DeleteKey(PREF_KEY_ANIMALS);
+            PlayerPrefs.DeleteKey(PREF_KEY_COMPLETED_LEVELS);
             PlayerPrefs.Save();
 
             // Reset status di CareStoryDatabase

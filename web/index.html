@@ -100,43 +100,75 @@
     </section>
 
     <!-- ====================================================================
-         4. ENCYCLOPEDIA / SATWA BRIEF SCREEN (Figma Frame 143:2010 & 143:2768)
+         4. ANIMAL DOSSIER MODAL (Figma Frame 1000007224 & 1000007225)
          ==================================================================== -->
     <section id="screen-dossier" class="screen">
       <div class="dossier-overlay">
-        <div class="dossier-board">
-          
-          <div class="dossier-header">
-            <div>
-              <h2 id="dossier-title" class="dossier-animal-title">Orangutan</h2>
-              <p id="dossier-latin" class="dossier-animal-latin">Pongo pygmaeus</p>
+        <div class="dossier-box-container">
+          <!-- Close button (Tombol X.png) -->
+          <button id="btn-dossier-close" class="dossier-btn-x" title="Tutup">
+            <img src="assets/figma/Tombol X.png" alt="Tutup">
+          </button>
+
+          <!-- Animal Name Header -->
+          <h2 id="dossier-title" class="dossier-box-title">Orangutan</h2>
+
+          <div class="dossier-box-body">
+            <!-- Left Side: Large Animal Illustration -->
+            <div class="dossier-art-container">
+              <img id="dossier-img" src="assets/figma/Gambar Orangutan.png" alt="Animal Artwork">
             </div>
-            
-            <div class="dossier-tabs">
-              <button id="tab-desc-btn" class="dossier-tab-btn active">Dampak Karhutla</button>
-              <button id="tab-taxo-btn" class="dossier-tab-btn">Taksonomi & Habitat</button>
+
+            <!-- Right Side: Content Area -->
+            <div class="dossier-info-container">
+              <!-- Tab 0: Story Description -->
+              <div id="dossier-desc-content" class="dossier-text-view"></div>
+
+              <!-- Tab 1: Taxonomy & Habitat Grid -->
+              <div id="dossier-taxo-content" class="dossier-taxo-view" style="display: none;">
+                <div class="taxo-row">
+                  <div class="taxo-block">
+                    <div class="taxo-header-row">
+                      <img src="assets/figma/Taksonomi.png" alt="Taksonomi" class="taxo-icon">
+                      <span class="taxo-label">Taksonomi</span>
+                    </div>
+                    <div id="taxo-body-text" class="taxo-details"></div>
+                  </div>
+                  <div class="taxo-block">
+                    <div class="taxo-header-row">
+                      <img src="assets/figma/Makanan.png" alt="Makanan" class="taxo-icon">
+                      <span class="taxo-label">Makanan</span>
+                    </div>
+                    <div id="makanan-body-text" class="taxo-details"></div>
+                  </div>
+                </div>
+                <div class="taxo-row single-row">
+                  <div class="taxo-block full-width">
+                    <div class="taxo-header-row">
+                      <img src="assets/figma/Habitat.png" alt="Habitat" class="taxo-icon">
+                      <span class="taxo-label">Habitat</span>
+                    </div>
+                    <div id="habitat-body-text" class="taxo-details"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Bottom Right Toggle Icons inside Box Info (Info.png and Grid.png) -->
+              <div class="dossier-icon-toggles">
+                <button id="tab-desc-btn" class="toggle-icon-btn active" title="Narasi Dampak Karhutla">
+                  <img src="assets/figma/Info.png" alt="Narasi">
+                </button>
+                <button id="tab-taxo-btn" class="toggle-icon-btn" title="Taksonomi & Habitat">
+                  <img src="assets/figma/Grid.png" alt="Taksonomi">
+                </button>
+              </div>
             </div>
           </div>
 
-          <div class="dossier-body">
-            <!-- Animal Frame -->
-            <div class="dossier-img-frame">
-              <img id="dossier-img" src="assets/animals/orangutan.png" alt="Animal Artwork">
-            </div>
-
-            <!-- Content Area -->
-            <div class="dossier-text-area">
-              <div id="dossier-desc-content"></div>
-              <div id="dossier-taxo-content" style="display: none;"></div>
-            </div>
-          </div>
-
-          <!-- Footer Actions (Group 14 / Rectangle 10 MULAI Button) -->
-          <div class="dossier-footer">
-            <button id="btn-dossier-close" class="dossier-close-btn">KEMBALI</button>
-            <button id="btn-mulai-game" class="btn-mulai-game">MULAI</button>
-          </div>
-
+          <!-- Bottom Right Start Mission Button (Tombol Mulai.png) -->
+          <button id="btn-mulai-game" class="btn-mulai-figma" title="Mulai Misi">
+            <img src="assets/figma/Tombol Mulai.png" alt="MULAI">
+          </button>
         </div>
       </div>
     </section>

@@ -84,18 +84,19 @@ namespace CARE.Core
         // Figma Animal Dossier Modal References
         private GameObject dossierModal;
         private Text dossierCommonNameText;
-        private Text dossierScientificNameText;
         private Image dossierPreviewImage;
-        private Text dossierStatusText;
+        private GameObject dossierDescViewObj;
         private Text dossierDescText;
-        private Image dossierTabDampakBg;
-        private Image dossierTabTaksonomiBg;
-        private Text dossierTabDampakText;
-        private Text dossierTabTaksonomiText;
+        private GameObject dossierTaxoViewObj;
+        private Text dossierTaxoDetailsText;
+        private Text dossierMakananDetailsText;
+        private Text dossierHabitatDetailsText;
+        private Image dossierTabInfoImg;
+        private Image dossierTabGridImg;
         private Button dossierStartBtn;
         private int dossierSelectedLevel = 1;
         private string dossierSelectedAnimal = "orangutan";
-        private int dossierSelectedTab = 0; // 0 = Dampak Karhutla, 1 = Taksonomi & Habitat
+        private int dossierSelectedTab = 0; // 0 = Narasi / Info, 1 = Taksonomi / Grid
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void AutoInitializeGame()
@@ -994,7 +995,7 @@ namespace CARE.Core
             if (orangutanBtnImage != null)
             {
                 bool orangutanUnlocked = CareSaveManager.Instance != null &&
-                    (CareSaveManager.Instance.CurrentStage >= 2 || CareSaveManager.Instance.Data.unlockedAnimals.Contains("orangutan"));
+                    CareSaveManager.Instance.IsAnimalUnlocked("orangutan");
                 Sprite oSprite = Resources.Load<Sprite>(orangutanUnlocked ? "FigmaUI/Tombol Orangutan" : "FigmaUI/(LOCKED) Orangutan");
                 if (oSprite != null) orangutanBtnImage.sprite = oSprite;
             }
@@ -1003,7 +1004,7 @@ namespace CARE.Core
             if (gajahBtnImage != null)
             {
                 bool gajahUnlocked = CareSaveManager.Instance != null &&
-                    (CareSaveManager.Instance.CurrentStage >= 3 || CareSaveManager.Instance.Data.unlockedAnimals.Contains("gajah_asia"));
+                    CareSaveManager.Instance.IsAnimalUnlocked("gajah_asia");
                 Sprite gSprite = Resources.Load<Sprite>(gajahUnlocked ? "FigmaUI/Tombol Gajah Asia" : "FigmaUI/(LOCKED) Gajah Asia");
                 if (gSprite != null) gajahBtnImage.sprite = gSprite;
             }
@@ -1029,7 +1030,7 @@ namespace CARE.Core
             backRT.anchorMax = new Vector2(0f, 1f);
             backRT.pivot = new Vector2(0f, 1f);
             backRT.anchoredPosition = new Vector2(40f, -30f);
-            backRT.sizeDelta = new Vector2(110f, 63f);
+            backRT.sizeDelta = new Vector2(120f, 68f);
 
             Image backImg = backObj.AddComponent<Image>();
             Sprite bSprite = Resources.Load<Sprite>("FigmaUI/Tombol Back");
@@ -1053,13 +1054,13 @@ namespace CARE.Core
             titleRT.anchorMin = new Vector2(0.5f, 1f);
             titleRT.anchorMax = new Vector2(0.5f, 1f);
             titleRT.pivot = new Vector2(0.5f, 1f);
-            titleRT.anchoredPosition = new Vector2(0, -35);
-            titleRT.sizeDelta = new Vector2(800, 75);
+            titleRT.anchoredPosition = new Vector2(0, -40);
+            titleRT.sizeDelta = new Vector2(900, 85);
 
             Text titleText = titleObj.AddComponent<Text>();
             titleText.text = "Pilih Levelmu!";
             titleText.font = gameFont;
-            titleText.fontSize = 54;
+            titleText.fontSize = 62;
             titleText.fontStyle = FontStyle.Bold;
             titleText.alignment = TextAnchor.MiddleCenter;
             titleText.color = Color.white;
@@ -1076,42 +1077,42 @@ namespace CARE.Core
             ccRT.anchorMin = new Vector2(0.5f, 0.5f);
             ccRT.anchorMax = new Vector2(0.5f, 0.5f);
             ccRT.pivot = new Vector2(0.5f, 0.5f);
-            ccRT.anchoredPosition = new Vector2(0, -30);
-            ccRT.sizeDelta = new Vector2(1200, 520);
+            ccRT.anchoredPosition = new Vector2(0, -35);
+            ccRT.sizeDelta = new Vector2(1650, 720);
 
-            // 3 Level Cards from Figma exports (Level 1.png, Level 2.png, Level 3.png)
-            // Card 1: Level 1 - "Selamatkan Orangutan!"
+            // 3 Level Cards from Figma exports (Level 1.png, (LOCKED) Level 2.png, (LOCKED) Level 3.png)
+            // Card 1: Level 1 - "Selamatkan Orangutan!" (Unlocked by default)
             level1CardObj = new GameObject("LevelCard_1", typeof(RectTransform));
             level1CardObj.transform.SetParent(cardsContainer.transform, false);
             RectTransform c1RT = level1CardObj.GetComponent<RectTransform>();
-            c1RT.anchoredPosition = new Vector2(-380f, 0f);
-            c1RT.sizeDelta = new Vector2(340f, 465f);
+            c1RT.anchoredPosition = new Vector2(-530f, 0f);
+            c1RT.sizeDelta = new Vector2(470f, 644f);
             level1CardImg = level1CardObj.AddComponent<Image>();
             level1CardImg.sprite = Resources.Load<Sprite>("FigmaUI/Level 1");
             level1CardImg.preserveAspect = true;
             level1CardBtn = level1CardObj.AddComponent<Button>();
             level1CardBtn.onClick.AddListener(() => OnLevelCardClicked(1, "orangutan"));
 
-            // Card 2: Level 2 - "Selamatkan Gajah Asia!"
+            // Card 2: Level 2 - "Selamatkan Gajah Asia!" (Locked until Level 1 completed)
             level2CardObj = new GameObject("LevelCard_2", typeof(RectTransform));
             level2CardObj.transform.SetParent(cardsContainer.transform, false);
             RectTransform c2RT = level2CardObj.GetComponent<RectTransform>();
             c2RT.anchoredPosition = new Vector2(0f, 0f);
-            c2RT.sizeDelta = new Vector2(340f, 465f);
+            c2RT.sizeDelta = new Vector2(470f, 644f);
             level2CardImg = level2CardObj.AddComponent<Image>();
-            level2CardImg.sprite = Resources.Load<Sprite>("FigmaUI/Level 2");
+            level2CardImg.sprite = Resources.Load<Sprite>("FigmaUI/(LOCKED) Level 2");
             level2CardImg.preserveAspect = true;
             level2CardBtn = level2CardObj.AddComponent<Button>();
             level2CardBtn.onClick.AddListener(() => OnLevelCardClicked(2, "gajah_asia"));
 
-            // Card 3: Level 3 - "Kalahkan Dr. Sawit Man!"
+            // Card 3: Level 3 - "Kalahkan Dr. Sawit Man!" (Locked until Level 2 completed)
             level3CardObj = new GameObject("LevelCard_3", typeof(RectTransform));
             level3CardObj.transform.SetParent(cardsContainer.transform, false);
             RectTransform c3RT = level3CardObj.GetComponent<RectTransform>();
-            c3RT.anchoredPosition = new Vector2(380f, 0f);
-            c3RT.sizeDelta = new Vector2(340f, 465f);
+            c3RT.anchoredPosition = new Vector2(530f, 0f);
+            c3RT.sizeDelta = new Vector2(470f, 644f);
             level3CardImg = level3CardObj.AddComponent<Image>();
-            level3CardImg.sprite = Resources.Load<Sprite>("FigmaUI/Level 3");
+            level3CardImg.sprite = Resources.Load<Sprite>("FigmaUI/(LOCKED) Level 3");
             level3CardImg.preserveAspect = true;
             level3CardBtn = level3CardObj.AddComponent<Button>();
             level3CardBtn.onClick.AddListener(() => OnLevelCardClicked(3, "doctor_sawit_man"));
@@ -1145,15 +1146,13 @@ namespace CARE.Core
         private void OnLevelCardClicked(int levelNum, string animalKey)
         {
             bool isUnlocked = true;
-            if (levelNum == 2)
+            if (CareSaveManager.Instance != null)
             {
-                isUnlocked = CareSaveManager.Instance != null &&
-                    (CareSaveManager.Instance.CurrentStage >= 2 || CareSaveManager.Instance.Data.unlockedAnimals.Contains("orangutan"));
+                isUnlocked = CareSaveManager.Instance.IsStageUnlocked(levelNum);
             }
-            else if (levelNum == 3)
+            else
             {
-                isUnlocked = CareSaveManager.Instance != null &&
-                    (CareSaveManager.Instance.CurrentStage >= 3 || CareSaveManager.Instance.Data.unlockedAnimals.Contains("gajah_asia"));
+                isUnlocked = (levelNum == 1);
             }
 
             if (!isUnlocked)
@@ -1169,10 +1168,8 @@ namespace CARE.Core
 
         public void UpdateStageMapUI()
         {
-            bool l2Unlocked = CareSaveManager.Instance != null &&
-                (CareSaveManager.Instance.CurrentStage >= 2 || CareSaveManager.Instance.Data.unlockedAnimals.Contains("orangutan"));
-            bool l3Unlocked = CareSaveManager.Instance != null &&
-                (CareSaveManager.Instance.CurrentStage >= 3 || CareSaveManager.Instance.Data.unlockedAnimals.Contains("gajah_asia"));
+            bool l2Unlocked = CareSaveManager.Instance != null && CareSaveManager.Instance.IsStageUnlocked(2);
+            bool l3Unlocked = CareSaveManager.Instance != null && CareSaveManager.Instance.IsStageUnlocked(3);
 
             if (level2CardImg != null)
             {
@@ -1187,19 +1184,19 @@ namespace CARE.Core
             }
         }
 
-        #region Animal Dossier Modal (Figma Frame 143:2010 & 143:2768)
+        #region Animal Dossier Modal (Figma Frame 1000007224 & 1000007225)
 
         private GameObject BuildDossierModal(Transform parent)
         {
             // Fullscreen Dark Backdrop
-            GameObject modal = CreateFullScreenPanel("DossierModal", parent, new Color(0f, 0f, 0f, 0.85f));
+            GameObject modal = CreateFullScreenPanel("DossierModal", parent, new Color(0f, 0f, 0f, 0.75f));
 
-            // Main Card Window using Figma "Box Info.png"
+            // Main Card Window using Figma "Box Info.png" (Frame 1000007224 / 1000007225)
             GameObject cardObj = new GameObject("ModalCard", typeof(RectTransform));
             cardObj.transform.SetParent(modal.transform, false);
             RectTransform cardRT = cardObj.GetComponent<RectTransform>();
-            cardRT.sizeDelta = new Vector2(980, 560);
-            cardRT.anchoredPosition = Vector2.zero;
+            cardRT.sizeDelta = new Vector2(1100f, 628f);
+            cardRT.anchoredPosition = new Vector2(0f, 20f);
 
             Image cardImg = cardObj.AddComponent<Image>();
             Sprite boxSprite = Resources.Load<Sprite>("FigmaUI/Box Info");
@@ -1211,17 +1208,17 @@ namespace CARE.Core
             }
             else
             {
-                cardImg.color = new Color(0.06f, 0.14f, 0.09f, 0.98f);
+                cardImg.color = new Color(0.04f, 0.22f, 0.45f, 0.98f);
             }
 
-            // Close button (Figma Tombol X.png) top-right
+            // Close button (Tombol X.png) at top-right corner of Box Info
             GameObject closeObj = new GameObject("BtnCloseDossier", typeof(RectTransform));
             closeObj.transform.SetParent(cardObj.transform, false);
             RectTransform closeRT = closeObj.GetComponent<RectTransform>();
             closeRT.anchorMin = new Vector2(1f, 1f);
             closeRT.anchorMax = new Vector2(1f, 1f);
             closeRT.pivot = new Vector2(1f, 1f);
-            closeRT.anchoredPosition = new Vector2(-25f, -20f);
+            closeRT.anchoredPosition = new Vector2(-30f, -25f);
             closeRT.sizeDelta = new Vector2(48f, 48f);
 
             Image closeImg = closeObj.AddComponent<Image>();
@@ -1235,74 +1232,179 @@ namespace CARE.Core
             Button closeBtn = closeObj.AddComponent<Button>();
             closeBtn.onClick.AddListener(() => CloseDossierModal());
 
-            // Header: Common Name & Scientific Name
-            dossierCommonNameText = CreateUIText("CommonName", cardObj.transform, "ORANGUTAN", 32, Color.white, FontStyle.Bold, new Vector2(-120, 220), new Vector2(650, 44));
-            dossierScientificNameText = CreateUIText("ScientificName", cardObj.transform, "Pongo pygmaeus", 18, new Color(1f, 0.85f, 0.35f), FontStyle.Italic, new Vector2(-120, 185), new Vector2(650, 30));
+            // Header Title: Clean bold white text
+            dossierCommonNameText = CreateUIText("CommonName", cardObj.transform, "Orangutan", 36, Color.white, FontStyle.Bold, new Vector2(0f, 245f), new Vector2(600f, 48f));
+            dossierCommonNameText.alignment = TextAnchor.MiddleCenter;
 
-            // Left Side: Artwork Container (Gambar Hewan dari Figma)
-            GameObject previewBox = new GameObject("ArtworkFrame", typeof(RectTransform));
-            previewBox.transform.SetParent(cardObj.transform, false);
-            RectTransform pbRT = previewBox.GetComponent<RectTransform>();
-            pbRT.sizeDelta = new Vector2(280, 280);
-            pbRT.anchoredPosition = new Vector2(-290, 10);
-
+            // Left Side: Animal Artwork (Large transparent illustration)
             GameObject previewObj = new GameObject("AnimalPreviewImage", typeof(RectTransform));
-            previewObj.transform.SetParent(previewBox.transform, false);
+            previewObj.transform.SetParent(cardObj.transform, false);
             RectTransform prRT = previewObj.GetComponent<RectTransform>();
-            prRT.sizeDelta = new Vector2(260, 260);
-            prRT.anchoredPosition = Vector2.zero;
+            prRT.sizeDelta = new Vector2(380f, 380f);
+            prRT.anchoredPosition = new Vector2(-285f, -15f);
             dossierPreviewImage = previewObj.AddComponent<Image>();
             dossierPreviewImage.preserveAspect = true;
 
-            // Conservation Status Tag
-            GameObject statusBadge = CreateUIBox("StatusBadge", cardObj.transform, new Color(0.82f, 0.33f, 0f, 1f));
-            RectTransform sbRT = statusBadge.GetComponent<RectTransform>();
-            sbRT.sizeDelta = new Vector2(280, 36);
-            sbRT.anchoredPosition = new Vector2(-290, -155);
+            // Right Side Content Container
+            GameObject rightContainer = new GameObject("RightContentContainer", typeof(RectTransform));
+            rightContainer.transform.SetParent(cardObj.transform, false);
+            RectTransform rcRT = rightContainer.GetComponent<RectTransform>();
+            rcRT.sizeDelta = new Vector2(530f, 360f);
+            rcRT.anchoredPosition = new Vector2(195f, -5f);
 
-            dossierStatusText = CreateUIText("StatusText", statusBadge.transform, "Status: Sangat Terancam Punah (CR)", 14, Color.white, FontStyle.Bold, Vector2.zero, new Vector2(270, 36));
-            dossierStatusText.alignment = TextAnchor.MiddleCenter;
+            // TAB 0: Description / Narasi View (Figma Frame 1000007224)
+            dossierDescViewObj = new GameObject("Tab0_DescView", typeof(RectTransform));
+            dossierDescViewObj.transform.SetParent(rightContainer.transform, false);
+            RectTransform dvRT = dossierDescViewObj.GetComponent<RectTransform>();
+            dvRT.sizeDelta = new Vector2(530f, 360f);
+            dvRT.anchoredPosition = Vector2.zero;
 
-            // Right Side: Tab Buttons (Info, Taksonomi)
-            GameObject tabDampakObj = CreateUIBox("TabDampak", cardObj.transform, new Color(0.18f, 0.65f, 0.32f, 1f));
-            RectTransform tdRT = tabDampakObj.GetComponent<RectTransform>();
-            tdRT.sizeDelta = new Vector2(250, 40);
-            tdRT.anchoredPosition = new Vector2(40, 140);
-            dossierTabDampakBg = tabDampakObj.GetComponent<Image>();
-            dossierTabDampakText = CreateUIText("Label", tabDampakObj.transform, "Dampak Karhutla", 16, Color.white, FontStyle.Bold, Vector2.zero, new Vector2(250, 40));
-            dossierTabDampakText.alignment = TextAnchor.MiddleCenter;
-            Button tdBt = tabDampakObj.AddComponent<Button>();
-            tdBt.onClick.AddListener(() => SetDossierTab(0));
-
-            GameObject tabTaksonomiObj = CreateUIBox("TabTaksonomi", cardObj.transform, new Color(0.12f, 0.25f, 0.18f, 1f));
-            RectTransform ttRT = tabTaksonomiObj.GetComponent<RectTransform>();
-            ttRT.sizeDelta = new Vector2(250, 40);
-            ttRT.anchoredPosition = new Vector2(300, 140);
-            dossierTabTaksonomiBg = tabTaksonomiObj.GetComponent<Image>();
-            dossierTabTaksonomiText = CreateUIText("Label", tabTaksonomiObj.transform, "Taksonomi & Habitat", 16, new Color(0.75f, 0.85f, 0.75f), FontStyle.Bold, Vector2.zero, new Vector2(250, 40));
-            dossierTabTaksonomiText.alignment = TextAnchor.MiddleCenter;
-            Button ttBt = tabTaksonomiObj.AddComponent<Button>();
-            ttBt.onClick.AddListener(() => SetDossierTab(1));
-
-            // Right Side: Content Description Box
-            GameObject descBox = CreateUIBox("DescBox", cardObj.transform, new Color(0.04f, 0.09f, 0.06f, 0.95f));
-            RectTransform descBoxRT = descBox.GetComponent<RectTransform>();
-            descBoxRT.sizeDelta = new Vector2(530, 200);
-            descBoxRT.anchoredPosition = new Vector2(170, 0);
-
-            dossierDescText = CreateUIText("DescBody", descBox.transform, "", 16, new Color(0.92f, 0.96f, 0.92f), FontStyle.Normal, Vector2.zero, new Vector2(500, 180));
+            dossierDescText = CreateUIText("DescBody", dossierDescViewObj.transform, "", 17, Color.white, FontStyle.Normal, new Vector2(0f, 15f), new Vector2(520f, 300f));
             dossierDescText.alignment = TextAnchor.UpperLeft;
+            dossierDescText.lineSpacing = 1.25f;
             dossierDescText.horizontalOverflow = HorizontalWrapMode.Wrap;
             dossierDescText.verticalOverflow = VerticalWrapMode.Truncate;
 
-            // Bottom Right: Big Green Start Mission Button ("MULAI")
-            dossierStartBtn = CreateUIButton("BtnStartMission", cardObj.transform, "▶ MULAI", new Vector2(170, -155), new Vector2(260, 52), new Color(0.18f, 0.75f, 0.28f), () =>
+            // TAB 1: Taxonomy / Habitat Grid View (Figma Frame 1000007225)
+            dossierTaxoViewObj = new GameObject("Tab1_TaxoView", typeof(RectTransform));
+            dossierTaxoViewObj.transform.SetParent(rightContainer.transform, false);
+            RectTransform tvRT = dossierTaxoViewObj.GetComponent<RectTransform>();
+            tvRT.sizeDelta = new Vector2(530f, 360f);
+            tvRT.anchoredPosition = Vector2.zero;
+
+            // Row 1 Left: Taksonomi (Taksonomi.png paw icon)
+            BuildDossierInfoBlock(dossierTaxoViewObj.transform, "TaksonomiBlock",
+                "FigmaUI/Taksonomi", "Taksonomi",
+                new Vector2(-130f, 85f), new Vector2(240f, 140f),
+                out dossierTaxoDetailsText);
+
+            // Row 1 Right: Makanan (Makanan.png food icon)
+            BuildDossierInfoBlock(dossierTaxoViewObj.transform, "MakananBlock",
+                "FigmaUI/Makanan", "Makanan",
+                new Vector2(130f, 85f), new Vector2(240f, 140f),
+                out dossierMakananDetailsText);
+
+            // Row 2: Habitat (Habitat.png tree icon)
+            BuildDossierInfoBlock(dossierTaxoViewObj.transform, "HabitatBlock",
+                "FigmaUI/Habitat", "Habitat",
+                new Vector2(0f, -65f), new Vector2(500f, 130f),
+                out dossierHabitatDetailsText);
+
+            // Bottom-Right Toggle Icons inside Box Info (Info.png and Grid.png)
+            GameObject togglesObj = new GameObject("DossierToggles", typeof(RectTransform));
+            togglesObj.transform.SetParent(cardObj.transform, false);
+            RectTransform tgRT = togglesObj.GetComponent<RectTransform>();
+            tgRT.anchoredPosition = new Vector2(415f, -240f);
+            tgRT.sizeDelta = new Vector2(100f, 40f);
+
+            // Button 1: Info / Document Toggle
+            GameObject btnInfoObj = new GameObject("BtnTabInfo", typeof(RectTransform));
+            btnInfoObj.transform.SetParent(togglesObj.transform, false);
+            RectTransform biRT = btnInfoObj.GetComponent<RectTransform>();
+            biRT.anchoredPosition = new Vector2(-22f, 0f);
+            biRT.sizeDelta = new Vector2(36f, 32f);
+            dossierTabInfoImg = btnInfoObj.AddComponent<Image>();
+            Sprite infoSp = Resources.Load<Sprite>("FigmaUI/Info");
+            if (infoSp != null) { dossierTabInfoImg.sprite = infoSp; dossierTabInfoImg.preserveAspect = true; }
+            Button bInfo = btnInfoObj.AddComponent<Button>();
+            bInfo.onClick.AddListener(() => SetDossierTab(0));
+
+            // Button 2: Grid / Taxonomy Toggle
+            GameObject btnGridObj = new GameObject("BtnTabGrid", typeof(RectTransform));
+            btnGridObj.transform.SetParent(togglesObj.transform, false);
+            RectTransform bgRT = btnGridObj.GetComponent<RectTransform>();
+            bgRT.anchoredPosition = new Vector2(22f, 0f);
+            bgRT.sizeDelta = new Vector2(32f, 33f);
+            dossierTabGridImg = btnGridObj.AddComponent<Image>();
+            Sprite gridSp = Resources.Load<Sprite>("FigmaUI/Grid");
+            if (gridSp != null) { dossierTabGridImg.sprite = gridSp; dossierTabGridImg.preserveAspect = true; }
+            Button bGrid = btnGridObj.AddComponent<Button>();
+            bGrid.onClick.AddListener(() => SetDossierTab(1));
+
+            // Bottom Right Start Mission Button (Tombol Mulai.png)
+            GameObject startObj = new GameObject("BtnStartMission", typeof(RectTransform));
+            startObj.transform.SetParent(cardObj.transform, false);
+            RectTransform stRT = startObj.GetComponent<RectTransform>();
+            stRT.anchoredPosition = new Vector2(430f, -315f);
+            stRT.sizeDelta = new Vector2(210f, 102f);
+            Image stImg = startObj.AddComponent<Image>();
+            Sprite stSprite = Resources.Load<Sprite>("FigmaUI/Tombol Mulai");
+            if (stSprite != null)
             {
-                OnDossierStartClicked();
-            });
+                stImg.sprite = stSprite;
+                stImg.preserveAspect = true;
+                stImg.color = Color.white;
+            }
+            dossierStartBtn = startObj.AddComponent<Button>();
+            dossierStartBtn.onClick.AddListener(OnDossierStartClicked);
 
             modal.SetActive(false);
             return modal;
+        }
+
+        private void BuildDossierInfoBlock(Transform parent, string name, string iconPath, string title, Vector2 pos, Vector2 size, out Text detailsText)
+        {
+            GameObject blockObj = new GameObject(name, typeof(RectTransform));
+            blockObj.transform.SetParent(parent, false);
+            RectTransform bRT = blockObj.GetComponent<RectTransform>();
+            bRT.anchoredPosition = pos;
+            bRT.sizeDelta = size;
+
+            // Icon top-left
+            GameObject iconObj = new GameObject("Icon", typeof(RectTransform));
+            iconObj.transform.SetParent(blockObj.transform, false);
+            RectTransform icRT = iconObj.GetComponent<RectTransform>();
+            icRT.anchorMin = new Vector2(0f, 1f);
+            icRT.anchorMax = new Vector2(0f, 1f);
+            icRT.pivot = new Vector2(0f, 1f);
+            icRT.anchoredPosition = new Vector2(0f, 0f);
+            icRT.sizeDelta = new Vector2(34f, 34f);
+
+            Image icImg = iconObj.AddComponent<Image>();
+            Sprite sp = Resources.Load<Sprite>(iconPath);
+            if (sp != null)
+            {
+                icImg.sprite = sp;
+                icImg.preserveAspect = true;
+                icImg.color = Color.white;
+            }
+
+            // Title
+            GameObject titleObj = new GameObject("Title", typeof(RectTransform));
+            titleObj.transform.SetParent(blockObj.transform, false);
+            RectTransform tRT = titleObj.GetComponent<RectTransform>();
+            tRT.anchorMin = new Vector2(0f, 1f);
+            tRT.anchorMax = new Vector2(1f, 1f);
+            tRT.pivot = new Vector2(0f, 1f);
+            tRT.anchoredPosition = new Vector2(44f, 0f);
+            tRT.sizeDelta = new Vector2(size.x - 44f, 30f);
+
+            Text tText = titleObj.AddComponent<Text>();
+            tText.text = title;
+            tText.font = gameFont;
+            tText.fontSize = 17;
+            tText.fontStyle = FontStyle.Bold;
+            tText.color = Color.white;
+            tText.alignment = TextAnchor.MiddleLeft;
+
+            // Body Details
+            GameObject bodyObj = new GameObject("Details", typeof(RectTransform));
+            bodyObj.transform.SetParent(blockObj.transform, false);
+            RectTransform bodyRT = bodyObj.GetComponent<RectTransform>();
+            bodyRT.anchorMin = new Vector2(0f, 0f);
+            bodyRT.anchorMax = new Vector2(1f, 1f);
+            bodyRT.offsetMin = new Vector2(44f, 0f);
+            bodyRT.offsetMax = new Vector2(0f, -32f);
+
+            detailsText = bodyObj.AddComponent<Text>();
+            detailsText.text = "";
+            detailsText.font = gameFont;
+            detailsText.fontSize = 13;
+            detailsText.color = Color.white;
+            detailsText.alignment = TextAnchor.UpperLeft;
+            detailsText.lineSpacing = 1.2f;
+            detailsText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            detailsText.verticalOverflow = VerticalWrapMode.Truncate;
         }
 
         public void OpenDossierModal(int stageNum, string animalKey)
@@ -1313,9 +1415,7 @@ namespace CARE.Core
 
             if (animalKey == "harimau")
             {
-                if (dossierCommonNameText != null) dossierCommonNameText.text = "HARIMAU SUMATERA";
-                if (dossierScientificNameText != null) dossierScientificNameText.text = "Panthera tigris sumatrae";
-                if (dossierStatusText != null) dossierStatusText.text = "Status: Kritis Terancam Punah (CR)";
+                if (dossierCommonNameText != null) dossierCommonNameText.text = "Harimau Sumatera";
                 if (dossierPreviewImage != null)
                 {
                     Sprite s = Resources.Load<Sprite>("FigmaUI/Gambar Harimau Sumatera");
@@ -1326,9 +1426,7 @@ namespace CARE.Core
             }
             else if (animalKey == "orangutan" || stageNum == 1)
             {
-                if (dossierCommonNameText != null) dossierCommonNameText.text = "ORANGUTAN";
-                if (dossierScientificNameText != null) dossierScientificNameText.text = "Pongo pygmaeus";
-                if (dossierStatusText != null) dossierStatusText.text = "Status: Sangat Terancam Punah (CR)";
+                if (dossierCommonNameText != null) dossierCommonNameText.text = "Orangutan";
                 if (dossierPreviewImage != null)
                 {
                     Sprite s = Resources.Load<Sprite>("FigmaUI/Gambar Orangutan");
@@ -1339,9 +1437,7 @@ namespace CARE.Core
             }
             else if (animalKey == "gajah_asia" || stageNum == 2)
             {
-                if (dossierCommonNameText != null) dossierCommonNameText.text = "GAJAH ASIA";
-                if (dossierScientificNameText != null) dossierScientificNameText.text = "Elephas maximus sumatranus";
-                if (dossierStatusText != null) dossierStatusText.text = "Status: Terancam Punah (EN)";
+                if (dossierCommonNameText != null) dossierCommonNameText.text = "Gajah Asia";
                 if (dossierPreviewImage != null)
                 {
                     Sprite s = Resources.Load<Sprite>("FigmaUI/Gambar Gajah Asia");
@@ -1352,9 +1448,7 @@ namespace CARE.Core
             }
             else if (animalKey == "doctor_sawit_man" || stageNum == 3)
             {
-                if (dossierCommonNameText != null) dossierCommonNameText.text = "DR. SAWIT MAN";
-                if (dossierScientificNameText != null) dossierScientificNameText.text = "Pembalak Liar & Dalang Karhutla";
-                if (dossierStatusText != null) dossierStatusText.text = "Target: Konfrontasi Terakhir";
+                if (dossierCommonNameText != null) dossierCommonNameText.text = "Dr. Sawit Man";
                 if (dossierPreviewImage != null)
                 {
                     Sprite s = Resources.Load<Sprite>("TemporaryAssets/Characters/doctor_sawit_man_throw");
@@ -1382,79 +1476,73 @@ namespace CARE.Core
         {
             dossierSelectedTab = tabIndex;
 
-            if (dossierTabDampakBg != null)
-                dossierTabDampakBg.color = tabIndex == 0 ? new Color(0.18f, 0.65f, 0.32f, 1f) : new Color(0.12f, 0.25f, 0.18f, 1f);
-            if (dossierTabDampakText != null)
-                dossierTabDampakText.color = tabIndex == 0 ? Color.white : new Color(0.75f, 0.85f, 0.75f);
+            if (dossierDescViewObj != null) dossierDescViewObj.SetActive(tabIndex == 0);
+            if (dossierTaxoViewObj != null) dossierTaxoViewObj.SetActive(tabIndex == 1);
 
-            if (dossierTabTaksonomiBg != null)
-                dossierTabTaksonomiBg.color = tabIndex == 1 ? new Color(0.18f, 0.65f, 0.32f, 1f) : new Color(0.12f, 0.25f, 0.18f, 1f);
-            if (dossierTabTaksonomiText != null)
-                dossierTabTaksonomiText.color = tabIndex == 1 ? Color.white : new Color(0.75f, 0.85f, 0.75f);
+            if (dossierTabInfoImg != null)
+                dossierTabInfoImg.color = tabIndex == 0 ? Color.white : new Color(1f, 1f, 1f, 0.45f);
+
+            if (dossierTabGridImg != null)
+                dossierTabGridImg.color = tabIndex == 1 ? Color.white : new Color(1f, 1f, 1f, 0.45f);
 
             RefreshDossierTabContent();
         }
 
-
         private void RefreshDossierTabContent()
         {
-            if (dossierDescText == null) return;
+            if (dossierSelectedLevel == 1 || dossierSelectedAnimal == "orangutan")
+            {
+                if (dossierDescText != null)
+                {
+                    dossierDescText.text =
+                        "Orangutan (Pongo sp.) adalah kera besar endemik Indonesia yang hidup arboreal atau menghabiskan sebagian besar waktunya di atas pepohonan hutan hujan tropis Kalimantan dan Sumatera, serta kini berstatus sangat terancam punah. Sebagai satwa yang sangat bergantung pada kanopi hutan untuk mencari buah-buahan, bersarang, dan berpindah tempat, kehidupannya sangat rentan terhadap kebakaran...\n\n" +
+                        "Kebakaran secara masif menghancurkan pohon pakan dan tempat bersarang. Kabut asap pekat menyebabkan infeksi pernapasan akut serta memutus koridor gerak alami.";
+                }
 
-            if (dossierSelectedLevel == 1)
-            {
-                if (dossierSelectedTab == 0)
-                {
-                    dossierDescText.text =
-                        "Orangutan (Pongo sp.) adalah kera besar endemik Indonesia yang hidup arboreal di atas pepohonan hutan hujan tropis Kalimantan dan Sumatera.\n\n" +
-                        "Kebakaran hutan dan lahan (karhutla) secara masif menghancurkan pohon pakan dan tempat bersarang mereka. Kabut asap pekat menyebabkan infeksi pernapasan akut serta memutus koridor gerak alami, memaksa mereka turun ke perkebunan warga yang berujung pada perburuan.\n\n" +
-                        "Padukan elemen air dan roket forensik untuk memadamkan api dan menyelamatkan Orangutan!";
-                }
-                else
-                {
-                    dossierDescText.text =
-                        "• Famili: Hominidae\n" +
-                        "• Genus: Pongo\n" +
-                        "• Spesies: Pongo pygmaeus\n" +
-                        "• Habitat: Kanopi hutan hujan tropis dataran rendah dan rawa gambut\n" +
-                        "• Pakan: Buah hutan (ara, durian hutan), daun muda, kulit kayu, madu, dan serangga.";
-                }
+                if (dossierTaxoDetailsText != null)
+                    dossierTaxoDetailsText.text = "Famili: Hominidae\nGenus: Pongo\nSpesies: Pongo pygmaeus";
+
+                if (dossierMakananDetailsText != null)
+                    dossierMakananDetailsText.text = "Omnivora: Buah-buahan, daun muda, madu, dan serangga.";
+
+                if (dossierHabitatDetailsText != null)
+                    dossierHabitatDetailsText.text = "Kanopi hutan hujan tropis (arboreal) di Pulau Kalimantan dan Sumatera.";
             }
-            else if (dossierSelectedLevel == 2)
+            else if (dossierSelectedLevel == 2 || dossierSelectedAnimal == "gajah_asia")
             {
-                if (dossierSelectedTab == 0)
+                if (dossierDescText != null)
                 {
                     dossierDescText.text =
-                        "Gajah asia adalah mamalia darat terbesar di Asia yang membutuhkan daya jelajah luas dan koridor hutan utuh untuk mencari makan dan minum.\n\n" +
-                        "Karhutla menghancurkan vegetasi pakan melimpah serta mencemari kubangan air bersih. Rusaknya jalur lintasan alami memaksa kawanan gajah memasuki pemukiman dan lahan pertanian warga, menimbulkan gesekan konflik yang mengancam kepunahan spesies ini.\n\n" +
-                        "Buka koridor aman dan selamatkan Gajah Asia!";
+                        "Gajah asia (Elephas maximus sumatranus) adalah mamalia darat terbesar di Asia yang membutuhkan daya jelajah luas dan koridor hutan utuh untuk mencari makan dan minum.\n\n" +
+                        "Karhutla menghancurkan vegetasi pakan melimpah serta mencemari kubangan air bersih. Rusaknya jalur lintasan alami memaksa kawanan gajah memasuki pemukiman dan lahan pertanian warga, menimbulkan konflik yang mengancam kepunahan spesies ini.";
                 }
-                else
-                {
-                    dossierDescText.text =
-                        "• Famili: Elephantidae\n" +
-                        "• Genus: Elephas\n" +
-                        "• Spesies: Elephas maximus\n" +
-                        "• Habitat: Hutan tropis dataran rendah, padang rumput savana, dan lembah berair\n" +
-                        "• Pakan: Rerumputan, batang bambu muda, dedaunan, kulit pohon, dan akar.";
-                }
+
+                if (dossierTaxoDetailsText != null)
+                    dossierTaxoDetailsText.text = "Famili: Elephantidae\nGenus: Elephas\nSpesies: Elephas maximus";
+
+                if (dossierMakananDetailsText != null)
+                    dossierMakananDetailsText.text = "Herbivora: Rerumputan, batang bambu, dedaunan, kulit pohon, dan akar.";
+
+                if (dossierHabitatDetailsText != null)
+                    dossierHabitatDetailsText.text = "Hutan dataran rendah, savana, dan lembah berair di Sumatera dan Asia.";
             }
-            else if (dossierSelectedLevel == 3)
+            else if (dossierSelectedLevel == 3 || dossierSelectedAnimal == "doctor_sawit_man")
             {
-                if (dossierSelectedTab == 0)
+                if (dossierDescText != null)
                 {
                     dossierDescText.text =
-                        "Doctor Sawit Man melakukan pembukaan lahan secara agresif melalui pembakaran massal demi memperluas area perkebunan monokultur.\n\n" +
-                        "Kobaran api raksasa mengepung suaka terakhir bagi Harimau Sumatera yang kini terjebak dan terluka. Penjelajah C.A.R.E harus berhadapan langsung dengan Doctor Sawit Man, memadamkan api menggunakan kombo forensik, dan memulihkan kembali ekosistem rimba!\n\n" +
-                        "Hadapi Doctor Sawit Man dan lindungi seluruh satwa rimba!";
+                        "Doctor Sawit Man melakukan pembukaan lahan secara agresif melalui pembakaran massal demi memperluas area perkebunan monokultur secara ilegal.\n\n" +
+                        "Kobaran api raksasa mengepung suaka terakhir bagi satwa liar yang kini terjebak dan terluka. Penjelajah C.A.R.E harus berhadapan langsung dengan Doctor Sawit Man, memadamkan api menggunakan kombo balok forensik, dan memulihkan kembali ekosistem rimba!";
                 }
-                else
-                {
-                    dossierDescText.text =
-                        "• Target Musuh: Doctor Sawit Man (Peralatan Meriam Sawit & Reagen Pembakar)\n" +
-                        "• Satwa Dilindungi: Harimau Sumatera (Panthera tigris sumatrae)\n" +
-                        "• Lokasi Misi: Koridor Utama Perkebunan & Perbatasan Rimba Terbakar\n" +
-                        "• Mekanik Pertarungan: Geser dan padukan balok forensik untuk menembakkan roket pemadam dan menumbangkan HP Doctor Sawit Man!";
-                }
+
+                if (dossierTaxoDetailsText != null)
+                    dossierTaxoDetailsText.text = "Target: Doctor Sawit Man\nStatus: Dalang Karhutla\nTipe: Konfrontasi Terakhir";
+
+                if (dossierMakananDetailsText != null)
+                    dossierMakananDetailsText.text = "Senjata: Reagen Pembakar, Balok Api, & Meriam Sawit";
+
+                if (dossierHabitatDetailsText != null)
+                    dossierHabitatDetailsText.text = "Area Rimba & Perkebunan Terbakar Koridor Tahap 3.";
             }
         }
 

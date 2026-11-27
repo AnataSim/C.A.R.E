@@ -402,22 +402,24 @@ html, body {
 /* Cards Grid Container */
 .levels-cards-grid {
   position: absolute;
-  left: 4.5%;
-  right: 4.5%;
-  top: 19%;
-  bottom: 8%;
+  left: 6%;
+  right: 6%;
+  top: 17%;
+  bottom: 7%;
   display: flex;
-  justify-content: space-between;
-  gap: 2.5%;
+  justify-content: center;
+  align-items: center;
+  gap: 3.5%;
   z-index: 10;
 }
 
 /* Individual Stage Card */
 .level-card {
   position: relative;
-  flex: 1;
-  height: 100%;
-  border-radius: 24px;
+  width: 29%;
+  max-width: 480px;
+  height: 90%;
+  border-radius: 28px;
   overflow: hidden;
   display: flex;
   justify-content: center;
@@ -545,167 +547,227 @@ html, body {
 .dossier-overlay {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.72);
+  background: rgba(0, 0, 0, 0.75);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 3%;
+  z-index: 100;
 }
 
-.dossier-board {
+/* Main Box using Figma Box Info.png */
+.dossier-box-container {
   position: relative;
-  width: 90%;
-  height: 90%;
-  background: #fdfbf7;
-  border: 8px solid #3c2415;
-  border-radius: 36px;
-  box-shadow: 0 20px 40px rgba(0,0,0,0.8), inset 0 0 20px rgba(60, 36, 21, 0.15);
+  width: min(92vw, 1100px);
+  height: min(84vh, 628px);
+  background: url('../assets/figma/Box Info.png') center/100% 100% no-repeat;
   display: flex;
   flex-direction: column;
-  padding: 3% 4%;
-  overflow: hidden;
+  box-sizing: border-box;
+  padding: 30px 45px 35px 45px;
+  filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.75));
 }
 
-.dossier-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 4px dashed #caa27c;
-  padding-bottom: 12px;
-}
-
-.dossier-animal-title {
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 3.4vw, 4.2rem);
-  color: #63200b;
-}
-
-.dossier-animal-latin {
-  font-family: var(--font-body);
-  font-style: italic;
-  font-weight: 700;
-  color: #8c5d3d;
-  font-size: clamp(1rem, 1.4vw, 1.7rem);
-}
-
-/* Tabs Toggle (Deskripsi vs Taksonomi) */
-.dossier-tabs {
-  display: flex;
-  gap: 15px;
-  margin-top: 12px;
-}
-
-.dossier-tab-btn {
-  background: #e8d7c3;
-  border: 3px solid #63200b;
-  border-radius: 12px;
-  padding: 6px 18px;
-  font-family: var(--font-display);
-  font-size: clamp(1rem, 1.4vw, 1.6rem);
-  color: #63200b;
+/* Close Button (Tombol X.png) */
+.dossier-btn-x {
+  position: absolute;
+  top: 20px;
+  right: 25px;
+  width: 46px;
+  height: 46px;
+  background: transparent;
+  border: none;
   cursor: pointer;
-  transition: all 0.2s;
+  padding: 0;
+  z-index: 20;
+  transition: transform 0.15s;
 }
 
-.dossier-tab-btn.active {
-  background: #63200b;
-  color: #ffffff;
+.dossier-btn-x:hover {
+  transform: scale(1.12);
 }
 
-/* Dossier Main Content */
-.dossier-body {
-  flex: 1;
-  display: flex;
-  margin-top: 20px;
-  gap: 4%;
-  overflow: hidden;
-}
-
-.dossier-img-frame {
-  width: 35%;
-  height: 90%;
-  background: #f1e4d3;
-  border: 4px solid #63200b;
-  border-radius: 24px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  box-shadow: inset 0 0 15px rgba(0,0,0,0.1);
-}
-
-.dossier-img-frame img {
-  max-width: 90%;
-  max-height: 90%;
+.dossier-btn-x img {
+  width: 100%;
+  height: 100%;
   object-fit: contain;
 }
 
-.dossier-text-area {
+/* Header Title (Centered clean white text) */
+.dossier-box-title {
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3.2vw, 3.2rem);
+  color: #ffffff;
+  margin: 0;
+  padding-bottom: 8px;
+  text-shadow: 0 3px 6px rgba(0, 0, 0, 0.5);
+}
+
+/* Main Body: Left Artwork, Right Info */
+.dossier-box-body {
   flex: 1;
-  font-size: clamp(1rem, 1.5vw, 1.8rem);
-  color: #2b180d;
+  display: flex;
+  align-items: center;
+  gap: 35px;
+  overflow: hidden;
+  margin-top: 10px;
+}
+
+/* Left Animal Art */
+.dossier-art-container {
+  width: 40%;
+  height: 90%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dossier-art-container img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.4));
+}
+
+/* Right Content Area */
+.dossier-info-container {
+  position: relative;
+  flex: 1;
+  height: 90%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding-bottom: 50px;
+  box-sizing: border-box;
+}
+
+/* Tab 0: Story Description */
+.dossier-text-view {
+  font-family: var(--font-body);
+  font-size: clamp(0.95rem, 1.25vw, 1.35rem);
+  color: #ffffff;
+  line-height: 1.5;
   overflow-y: auto;
   padding-right: 15px;
-  line-height: 1.45;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
 }
 
-.dossier-text-area h4 {
-  font-family: var(--font-display);
-  color: #802305;
-  margin-top: 14px;
-  font-size: 1.25em;
+.dossier-text-view p {
+  margin: 0 0 12px 0;
 }
 
-.dossier-text-area p {
-  margin-top: 4px;
-  font-weight: 700;
-}
-
-/* Big "MULAI" Button (Figma Group 14 Rectangle 10) */
-.dossier-footer {
+/* Tab 1: Taxonomy & Habitat Grid */
+.dossier-taxo-view {
   display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  padding-top: 15px;
-  border-top: 4px dashed #caa27c;
+  flex-direction: column;
+  gap: 16px;
+  overflow-y: auto;
+  padding-right: 15px;
+}
+
+.taxo-row {
+  display: flex;
   gap: 20px;
 }
 
-.dossier-close-btn {
-  background: #a33827;
-  color: #fff;
-  border: 3px solid #000;
-  border-radius: 16px;
-  font-family: var(--font-display);
-  font-size: clamp(1.2rem, 1.8vw, 2.2rem);
-  padding: 10px 24px;
-  cursor: pointer;
+.taxo-row.single-row {
+  margin-top: 4px;
 }
 
-.btn-mulai-game {
-  background: linear-gradient(180deg, #37c837 0%, #178317 100%);
-  border: 4px solid #000000;
-  border-radius: 20px;
-  padding: 10px 48px;
+.taxo-block {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.taxo-block.full-width {
+  flex: 1 1 100%;
+}
+
+.taxo-header-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.taxo-icon {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.taxo-label {
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 1.4vw, 1.5rem);
   color: #ffffff;
-  font-family: var(--font-display);
-  font-size: clamp(1.5rem, 2.5vw, 3rem);
-  text-shadow: 0 4px 0 #000;
-  box-shadow: 0 8px 0 #0f4f0f, 0 12px 15px rgba(0,0,0,0.4);
+}
+
+.taxo-details {
+  font-family: var(--font-body);
+  font-size: clamp(0.9rem, 1.15vw, 1.2rem);
+  color: #ffffff;
+  line-height: 1.4;
+  white-space: pre-line;
+  padding-left: 42px;
+}
+
+/* Bottom Right Toggle Icons (Info & Grid) */
+.dossier-icon-toggles {
+  position: absolute;
+  right: 10px;
+  bottom: 0px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  z-index: 15;
+}
+
+.toggle-icon-btn {
+  background: transparent;
+  border: none;
   cursor: pointer;
-  transition: all 0.15s;
-  letter-spacing: 2px;
+  padding: 4px;
+  opacity: 0.45;
+  transition: opacity 0.2s, transform 0.15s;
 }
 
-.btn-mulai-game:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 12px 0 #0f4f0f, 0 16px 20px rgba(0,0,0,0.5);
-  background: linear-gradient(180deg, #43e443 0%, #1ca01c 100%);
+.toggle-icon-btn:hover {
+  transform: scale(1.15);
 }
 
-.btn-mulai-game:active {
-  transform: translateY(4px);
-  box-shadow: 0 4px 0 #0f4f0f;
+.toggle-icon-btn.active {
+  opacity: 1;
+}
+
+.toggle-icon-btn img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+
+/* Bottom Right: MULAI Button (Tombol Mulai.png) */
+.btn-mulai-figma {
+  position: absolute;
+  right: 25px;
+  bottom: -65px;
+  width: clamp(160px, 18vw, 220px);
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  z-index: 25;
+  transition: transform 0.15s;
+}
+
+.btn-mulai-figma:hover {
+  transform: scale(1.06);
+}
+
+.btn-mulai-figma img {
+  width: 100%;
+  height: auto;
+  display: block;
 }
 
 /* ==========================================================================

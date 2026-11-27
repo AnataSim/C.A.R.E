@@ -213,7 +213,7 @@ const ANIMAL_DOSSIERS = {
   orangutan: {
     name: "Orangutan",
     latin: "Pongo pygmaeus",
-    image: "assets/animals/orangutan.png",
+    image: "assets/figma/Gambar Orangutan.png",
     desc: "Orangutan (Pongo sp.) adalah kera besar endemik Indonesia yang hidup arboreal atau menghabiskan sebagian besar waktunya di atas pepohonan hutan hujan tropis Kalimantan dan Sumatera, serta kini berstatus sangat terancam punah. Sebagai satwa yang sangat bergantung pada kanopi hutan untuk mencari buah-buahan, bersarang, dan berpindah tempat, kehidupan mereka sangat rentan terhadap bencana kebakaran hutan dan lahan (karhutla). Karhutla secara masif memusnahkan pohon-pohon sumber pakan dan tempat tinggal mereka, menyebabkan kematian langsung akibat terjebak api atau menghirup kabut asap pekat, serta memaksa orangutan turun ke tanah dan memasuki area perkebunan warga yang berujung pada konflik dan perburuan.",
     taxonomy: {
       famili: "Hominidae",
@@ -226,27 +226,27 @@ const ANIMAL_DOSSIERS = {
   gajah_asia: {
     name: "Gajah Asia",
     latin: "Elephas maximus",
-    image: "assets/animals/gajah_asia.png",
+    image: "assets/figma/Gambar Gajah Asia.png",
     desc: "Gajah asia (Elephas maximus)—termasuk subspesies endemik gajah sumatera dan gajah kalimantan—adalah mamalia darat terbesar di Asia yang dikenal cerdas, hidup berkelompok, serta membutuhkan wilayah jelajah yang sangat luas dan koridor hutan yang saling terhubung untuk mencari pakan dan air. Karena kebutuhan ruang hidup dan konsumsi tumbuhan yang sangat tinggi setiap harinya, satwa berstatus terancam punah ini sangat terdampak oleh kebakaran hutan dan lahan (karhutla). Karhutla memusnahkan sumber pakan utama dan sumber air bersih mereka sekaligus memutus jalur migrasi alami, sehingga memaksa kawanan gajah keluar dari hutan menuju area pertanian serta permukiman warga dan memicu konflik berkepanjangan dengan manusia.",
     taxonomy: {
       famili: "Elephantidae",
       genus: "Elephas",
       spesies: "Elephas maximus sumatranus"
     },
-    habitat: "Hutan tropis, padang rumput, dan semak belukar di Asia Selatan & Tenggara (termasuk Sumatera & Kalimantan).",
-    makanan: "Herbivora: Rumput, dedaunan, ranting, kulit kayu, akar, dan buah-buahan."
+    habitat: "Hutan tropis dataran rendah, padang rumput, dan lembah berair di Sumatera dan Asia.",
+    makanan: "Herbivora: Rerumputan, batang bambu muda, dedaunan, kulit kayu, akar, dan buah hutan."
   },
   harimau: {
-    name: "Harimau Sumatera",
-    latin: "Panthera tigris sumatrae",
-    image: "assets/animals/HarimauSumateraKesakitan.png",
-    desc: "Harimau sumatera (Panthera tigris sumatrae) adalah subspesies harimau terkecil di dunia sekaligus satu-satunya yang tersisa di Indonesia, yang kini berstatus kritis terancam punah. Sebagai predator puncak yang membutuhkan hutan luas untuk bertahan hidup, keberadaan satwa endemik ini sangat terancam oleh kebakaran hutan dan lahan (karhutla). Bencana karhutla tidak hanya menghancurkan habitat serta sumber mangsanya secara langsung, tetapi juga memaksa harimau memasuki kawasan permukiman dan perkebunan warga sehingga memicu konflik mematikan dengan manusia yang mempercepat laju kepunahannya.",
+    name: "Dr. Sawit Man",
+    latin: "Dalang Karhutla & Pembalak Liar",
+    image: "assets/figma/Gambar Harimau Sumatera.png",
+    desc: "Doctor Sawit Man melakukan pembukaan lahan secara agresif melalui pembakaran massal demi memperluas area perkebunan monokultur secara ilegal. Kobaran api raksasa mengepung suaka terakhir bagi satwa liar yang kini terjebak dan terluka. Penjelajah C.A.R.E harus berhadapan langsung dengan Doctor Sawit Man, memadamkan api menggunakan kombo balok forensik, dan memulihkan kembali ekosistem rimba!",
     taxonomy: {
-      famili: "Felidae",
-      genus: "Panthera",
-      spesies: "Panthera tigris sumatrae"
+      famili: "Target: Doctor Sawit Man",
+      genus: "Status: Dalang Karhutla",
+      spesies: "Tipe: Konfrontasi Terakhir"
     },
-    habitat: "Hutan hujan tropis dataran rendah hingga pegunungan di Pulau Sumatera.",
-    makanan: "Karnivora: Rusa, babi hutan, kancil, tapir, dan mamalia kecil."
+    habitat: "Area Rimba & Perkebunan Terbakar Koridor Tahap 3",
+    makanan: "Senjata: Reagen Pembakar, Balok Api, & Meriam Sawit"
   }
 };

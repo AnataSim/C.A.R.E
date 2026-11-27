@@ -299,25 +299,28 @@ class CareGame {
     if (!dossier) return;
 
     this.dossierAnimal = dossier;
-    this.dossierTitle.textContent = dossier.name;
-    this.dossierLatin.textContent = dossier.latin;
-    this.dossierImg.src = dossier.image;
+    if (this.dossierTitle) this.dossierTitle.textContent = dossier.name;
+    if (this.dossierLatin) this.dossierLatin.textContent = dossier.latin || "";
+    if (this.dossierImg) this.dossierImg.src = dossier.image;
 
-    this.dossierDescContent.innerHTML = `
-      <h4>Dampak Kebakaran Hutan & Lahan</h4>
-      <p>${dossier.desc}</p>
-    `;
+    if (this.dossierDescContent) {
+      this.dossierDescContent.innerHTML = `<p>${dossier.desc}</p>`;
+    }
 
-    this.dossierTaxoContent.innerHTML = `
-      <h4>Taksonomi</h4>
-      <p>Famili: ${dossier.taxonomy.famili}<br>
-         Genus: ${dossier.taxonomy.genus}<br>
-         Spesies: ${dossier.taxonomy.spesies}</p>
-      <h4>Habitat Alami</h4>
-      <p>${dossier.habitat}</p>
-      <h4>Sumber Pakan</h4>
-      <p>${dossier.makanan}</p>
-    `;
+    const taxoBody = document.getElementById("taxo-body-text");
+    if (taxoBody && dossier.taxonomy) {
+      taxoBody.innerText = `Famili: ${dossier.taxonomy.famili}\nGenus: ${dossier.taxonomy.genus}\nSpesies: ${dossier.taxonomy.spesies}`;
+    }
+
+    const makananBody = document.getElementById("makanan-body-text");
+    if (makananBody) {
+      makananBody.innerText = dossier.makanan || "";
+    }
+
+    const habitatBody = document.getElementById("habitat-body-text");
+    if (habitatBody) {
+      habitatBody.innerText = dossier.habitat || "";
+    }
 
     this.setDossierTab("desc");
     this.showScreen("dossier");
@@ -331,15 +334,15 @@ class CareGame {
     const taxoBtn = document.getElementById("tab-taxo-btn");
 
     if (tab === "desc") {
-      descBtn.classList.add("active");
-      taxoBtn.classList.remove("active");
-      this.dossierDescContent.style.display = "block";
-      this.dossierTaxoContent.style.display = "none";
+      if (descBtn) descBtn.classList.add("active");
+      if (taxoBtn) taxoBtn.classList.remove("active");
+      if (this.dossierDescContent) this.dossierDescContent.style.display = "block";
+      if (this.dossierTaxoContent) this.dossierTaxoContent.style.display = "none";
     } else {
-      descBtn.classList.remove("active");
-      taxoBtn.classList.add("active");
-      this.dossierDescContent.style.display = "none";
-      this.dossierTaxoContent.style.display = "block";
+      if (descBtn) descBtn.classList.remove("active");
+      if (taxoBtn) taxoBtn.classList.add("active");
+      if (this.dossierDescContent) this.dossierDescContent.style.display = "none";
+      if (this.dossierTaxoContent) this.dossierTaxoContent.style.display = "block";
     }
   }
 
