@@ -94,7 +94,7 @@ const STORY_PROLOGUE = [
     id: 12,
     speaker: "PENJELAJAH",
     text: "Tenang. Aku tidak akan menyakitimu. Aku akan mencari cara agar kamu bisa dibawa ke tempat yang lebih aman.",
-    portrait: "assets/figma/penjelajah_portrait.png",
+    portrait: "assets/characters/penjelajah_portrait_neutral.png",
     bg: "assets/figma/bg_story.png",
     cardPos: "bottom"
   },
@@ -138,18 +138,18 @@ const LEVELS = [
     bossIntroPose: "assets/characters/doctor_sawit_man_throw.png",
     bossCombatPose: "assets/characters/doctor_sawit_man_throw.png",
     bossDefeatPose: "assets/characters/doctor_sawit_man_spell.png",
-    bossHp: 1000,
+    bossHp: 750,
     targetScore: 1200,
     introDialog: [
       { speaker: "NARATOR", text: "Setelah mengumpulkan petunjuk dari dua lokasi, penjelajah menemukan seseorang yang tampaknya mengetahui lebih banyak tentang perubahan kawasan ini.", portrait: null },
       { speaker: "DOCTOR SAWIT MAN", text: "Kalian sudah mengumpulkan cukup banyak catatan. Seharusnya kalian berhenti sampai di sini.", portrait: "assets/characters/doctor_sawit_man_throw.png" },
-      { speaker: "PENJELAJAH", text: "Kami menemukan perubahan pada kawasan hutan dan dampaknya terhadap satwa. Kami ingin tahu siapa yang bertanggung jawab.", portrait: "assets/figma/penjelajah_portrait.png" },
+      { speaker: "PENJELAJAH", text: "Kami menemukan perubahan pada kawasan hutan dan dampaknya terhadap satwa. Kami ingin tahu siapa yang bertanggung jawab.", portrait: "assets/characters/penjelajah_portrait_angry.png" },
       { speaker: "DOCTOR SAWIT MAN", text: "Kalian hanya melihat sebagian kecil dari persoalan ini. Kalian tidak tahu apa yang sedang kalian hadapi.", portrait: "assets/characters/doctor_sawit_man_throw.png" },
       { speaker: "UI", text: "HADAPI DOCTOR SAWIT MAN. Padukan balok elemen untuk memadamkan api dan menyelamatkan Orangutan!" }
     ],
     defeatDialog: [
       { speaker: "DOCTOR SAWIT MAN", text: "Kalian belum memahami seluruh ceritanya. Ini belum berakhir...", portrait: "assets/characters/doctor_sawit_man_spell.png" },
-      { speaker: "PENJELAJAH", text: "Kami akan terus menelusuri petunjuk yang ada. Orangutan ini sekarang aman bersama kami!", portrait: "assets/figma/penjelajah_portrait.png" },
+      { speaker: "PENJELAJAH", text: "Kami akan terus menelusuri petunjuk yang ada. Orangutan ini sekarang aman bersama kami!", portrait: "assets/characters/penjelajah_portrait_happy.png" },
       { speaker: "NARATOR", text: "Doctor Sawit Man mundur. Orangutan berhasil diselamatkan dan Level 2 kini terbuka!", portrait: null }
     ]
   },
@@ -165,18 +165,18 @@ const LEVELS = [
     bossIntroPose: "assets/characters/doctor_sawit_man_flask_up.png",
     bossCombatPose: "assets/characters/doctor_sawit_man_flask_up.png",
     bossDefeatPose: "assets/characters/doctor_sawit_man.png",
-    bossHp: 1500,
+    bossHp: 1250,
     targetScore: 2000,
     introDialog: [
       { speaker: "NARATOR", text: "Catatan dan dokumentasi dari Stage sebelumnya membantu penjelajah menelusuri lokasi berikutnya.", portrait: null },
       { speaker: "DOCTOR SAWIT MAN", text: "Kalian masih mengikuti jejak itu? Aku sudah memperingatkan kalian untuk berhenti!", portrait: "assets/characters/doctor_sawit_man_flask_up.png" },
-      { speaker: "PENJELAJAH", text: "Petunjuk dari lokasi berbeda saling berkaitan. Kami tidak akan mengabaikan kerusakan yang menimpa Gajah Asia!", portrait: "assets/figma/penjelajah_portrait.png" },
+      { speaker: "PENJELAJAH", text: "Petunjuk dari lokasi berbeda saling berkaitan. Kami tidak akan mengabaikan kerusakan yang menimpa Gajah Asia!", portrait: "assets/characters/penjelajah_portrait_angry.png" },
       { speaker: "DOCTOR SAWIT MAN", text: "Ramuan kimia dan pembukaan lahan ini demi keuntungan! Kalian tidak bisa menghentikanku!", portrait: "assets/characters/doctor_sawit_man_flask_up.png" },
       { speaker: "UI", text: "DOCTOR SAWIT MAN KEMBALI MENGHADANG. Padukan elemen untuk mengalahkannya!" }
     ],
     defeatDialog: [
       { speaker: "DOCTOR SAWIT MAN", text: "Kalian semakin dekat, tetapi masih ada satu bagian yang belum kalian lihat...", portrait: "assets/characters/doctor_sawit_man.png" },
-      { speaker: "PENJELAJAH", text: "Gajah Asia telah mendapatkan koridor aman! Kami akan menyelesaikan misi pemulihan ini!", portrait: "assets/figma/penjelajah_portrait.png" },
+      { speaker: "PENJELAJAH", text: "Gajah Asia telah mendapatkan koridor aman! Kami akan menyelesaikan misi pemulihan ini!", portrait: "assets/characters/penjelajah_portrait_happy.png" },
       { speaker: "NARATOR", text: "Doctor Sawit Man kembali mundur. Level 3 (Pertarungan Terakhir) kini terbuka!", portrait: null }
     ]
   },
@@ -192,18 +192,18 @@ const LEVELS = [
     bossIntroPose: "assets/characters/doctor_sawit_man_cannon.png",
     bossCombatPose: "assets/characters/doctor_sawit_man_cannon.png",
     bossDefeatPose: "assets/characters/doctor_sawit_man_crossed.png",
-    bossHp: 2200,
+    bossHp: 2000,
     targetScore: 3000,
     introDialog: [
       { speaker: "NARATOR", text: "Dari seluruh petunjuk yang dikumpulkan, penjelajah akhirnya menemukan markas utama pembukaan lahan.", portrait: null },
       { speaker: "DOCTOR SAWIT MAN", text: "Kalian berhasil sampai sejauh ini. Dengan meriam sawit ini, aku akan selesaikan semuanya!", portrait: "assets/characters/doctor_sawit_man_cannon.png" },
-      { speaker: "PENJELAJAH", text: "Keputusan yang tidak bertanggung jawab merusak masa depan ekosistem kita. Kami tidak akan tinggal diam!", portrait: "assets/figma/penjelajah_portrait.png" },
+      { speaker: "PENJELAJAH", text: "Keputusan yang tidak bertanggung jawab merusak masa depan ekosistem kita. Kami tidak akan tinggal diam!", portrait: "assets/characters/penjelajah_portrait_angry.png" },
       { speaker: "DOCTOR SAWIT MAN", text: "Mari kita buktikan tekad siapa yang lebih kuat!", portrait: "assets/characters/doctor_sawit_man_cannon.png" },
       { speaker: "UI", text: "PERTARUNGAN TERAKHIR! Kalahkan Dr. Sawit Man dan lindungi seluruh satwa rimba!" }
     ],
     defeatDialog: [
       { speaker: "DOCTOR SAWIT MAN", text: "Aku mengakui bahwa tindakanku telah menyebabkan kerusakan. Aku harus bertanggung jawab atas keputusan itu...", portrait: "assets/characters/doctor_sawit_man_crossed.png" },
-      { speaker: "PENJELAJAH", text: "Mengakui kesalahan adalah langkah awal. Pemulihan hutan membutuhkan tindakan nyata dan pengawasan bersama.", portrait: "assets/figma/penjelajah_portrait.png" },
+      { speaker: "PENJELAJAH", text: "Mengakui kesalahan adalah langkah awal. Pemulihan hutan membutuhkan tindakan nyata dan pengawasan bersama.", portrait: "assets/characters/penjelajah_portrait_neutral.png" },
       { speaker: "NARATOR", text: "Konfrontasi berakhir dengan damai. C.A.R.E berhasil menyelamatkan rimba tropis dan seluruh satwa!", portrait: null }
     ]
   }

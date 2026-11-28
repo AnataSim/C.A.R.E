@@ -48,6 +48,17 @@ namespace CARE.UI
         [SerializeField] private Sprite monyetHead;
         [SerializeField] private Sprite harimauHead;
 
+        [Header("Penjelajah Emotion Sprites")]
+        [SerializeField] private Sprite penjelajahHeadAngry;
+        [SerializeField] private Sprite penjelajahHeadShocked;
+        [SerializeField] private Sprite penjelajahHeadHappy;
+        [SerializeField] private Sprite penjelajahHeadNeutral;
+
+        [SerializeField] private Sprite penjelajahBodyAngry;
+        [SerializeField] private Sprite penjelajahBodyShocked;
+        [SerializeField] private Sprite penjelajahBodyHappy;
+        [SerializeField] private Sprite penjelajahBodyNeutral;
+
         [Header("Dr. Sawit Man Stage Story Sprites")]
         [SerializeField] private Sprite sawitManThrowSprite;   // doctor_sawit_man_throw (Stage 1 Intro)
         [SerializeField] private Sprite sawitManSpellSprite;   // doctor_sawit_man_spell (Stage 1 Defeat)
@@ -133,8 +144,17 @@ namespace CARE.UI
             if (harimauPortrait == null) harimauPortrait = Resources.Load<Sprite>("TemporaryAssets/Characters/harimau_terdampak");
 
             // Auto-load avatar head sprites ("ada kepala gitu")
-            if (penjelajahHead == null) penjelajahHead = Resources.Load<Sprite>("Character/mc_head");
-            if (penjelajahHead == null) penjelajahHead = Resources.Load<Sprite>("TemporaryAssets/Characters/mc_head");
+            if (penjelajahHead == null) penjelajahHead = Resources.Load<Sprite>("FigmaUI/Kepala Karakter_neutral") ?? Resources.Load<Sprite>("FigmaUI/Kepala Karakter") ?? Resources.Load<Sprite>("Character/penjelajah_portrait_neutral");
+            if (penjelajahHeadAngry == null) penjelajahHeadAngry = Resources.Load<Sprite>("FigmaUI/Kepala Karakter_angry") ?? Resources.Load<Sprite>("Character/penjelajah_portrait_angry");
+            if (penjelajahHeadShocked == null) penjelajahHeadShocked = Resources.Load<Sprite>("FigmaUI/Kepala Karakter_shocked") ?? Resources.Load<Sprite>("Character/penjelajah_portrait_shocked");
+            if (penjelajahHeadHappy == null) penjelajahHeadHappy = Resources.Load<Sprite>("FigmaUI/Kepala Karakter_happy") ?? Resources.Load<Sprite>("Character/penjelajah_portrait_happy");
+            if (penjelajahHeadNeutral == null) penjelajahHeadNeutral = penjelajahHead;
+
+            if (penjelajahBodyAngry == null) penjelajahBodyAngry = Resources.Load<Sprite>("Character/penjelajah_angry");
+            if (penjelajahBodyShocked == null) penjelajahBodyShocked = Resources.Load<Sprite>("Character/penjelajah_shocked");
+            if (penjelajahBodyHappy == null) penjelajahBodyHappy = Resources.Load<Sprite>("Character/penjelajah_happy");
+            if (penjelajahBodyNeutral == null) penjelajahBodyNeutral = Resources.Load<Sprite>("Character/penjelajah_neutral") ?? Resources.Load<Sprite>("Character/penjelajah");
+
             if (sawitManHead == null) sawitManHead = Resources.Load<Sprite>("TemporaryAssets/Characters/sawit_man_head");
             if (monyetHead == null) monyetHead = Resources.Load<Sprite>("Animalia/monyet_head");
             if (harimauHead == null) harimauHead = Resources.Load<Sprite>("Animalia/harimau_head");
@@ -345,10 +365,11 @@ namespace CARE.UI
                 {
                     headAvatarImage.gameObject.SetActive(true);
                     headAvatarImage.preserveAspect = true;
-                    if (line.portraitKey == "penjelajah") headAvatarImage.sprite = penjelajahHead != null ? penjelajahHead : penjelajahPortrait;
+                    if (line.portraitKey.StartsWith("penjelajah") || line.speaker.Contains("PENJELAJAH")) headAvatarImage.sprite = GetPenjelajahHeadSprite(line);
                     else if (line.portraitKey == "sawit_man") headAvatarImage.sprite = GetSawitManStorySprite(line);
                     else if (line.portraitKey == "monyet") headAvatarImage.sprite = monyetHead != null ? monyetHead : monyetPortrait;
                     else if (line.portraitKey == "harimau") headAvatarImage.sprite = harimauHead != null ? harimauHead : harimauPortrait;
+                    else headAvatarImage.sprite = GetPenjelajahHeadSprite(line);
                 }
                 else
                 {
@@ -451,17 +472,25 @@ namespace CARE.UI
             }
 
             // Stage Actors (Chibi MC, Harimau, Monyet/Orangutan in scene)
-            if (stageActorMC != null) stageActorMC.gameObject.SetActive(!isMaroon && (line.stageActor == "mc" || line.stageActor == "both"));
+            if (stageActorMC != null)
+            {
+                stageActorMC.gameObject.SetActive(!isMaroon && (line.stageActor == "mc" || line.stageActor == "both"));
+                if (stageActorMC.gameObject.activeSelf)
+                {
+                    Sprite s = GetPenjelajahBodySprite(line);
+                    if (s != null) stageActorMC.sprite = s;
+                }
+            }
             if (stageActorAnimal != null) stageActorAnimal.gameObject.SetActive(!isMaroon && (line.stageActor == "animal" || line.stageActor == "both"));
             if (stageActorAnimal2 != null) stageActorAnimal2.gameObject.SetActive(!isMaroon && (line.stageActor == "both"));
 
             // Classic Full Portrait fallback if head avatar is not used
             if (portraitImage != null && headAvatarImage == null)
             {
-                if (line.portraitKey == "penjelajah" && penjelajahPortrait != null)
+                if (line.portraitKey.StartsWith("penjelajah") || line.speaker.Contains("PENJELAJAH"))
                 {
                     portraitImage.gameObject.SetActive(true);
-                    portraitImage.sprite = penjelajahPortrait;
+                    portraitImage.sprite = GetPenjelajahHeadSprite(line);
                 }
                 else if (line.portraitKey == "sawit_man")
                 {
@@ -554,6 +583,96 @@ namespace CARE.UI
             if (stage == 1) return sawitManThrowSprite ?? Resources.Load<Sprite>("TemporaryAssets/Characters/doctor_sawit_man_throw");
             if (stage == 2) return sawitManFlaskUpSprite ?? Resources.Load<Sprite>("TemporaryAssets/Characters/doctor_sawit_man_flask_up");
             return sawitManCannonSprite ?? Resources.Load<Sprite>("TemporaryAssets/Characters/doctor_sawit_man_cannon");
+        }
+
+        /// <summary>
+        /// Mendapatkan Sprite Kepala Avatar Penjelajah sesuai emosi kontekstual percakapan:
+        /// - angry: Konfrontasi dengan Dr. Sawit Man / protes perusakan hutan
+        /// - shocked: Melihat hutan hangus terbakar dan satwa menderita
+        /// - happy: Satwa berhasil diselamatkan / kemenangan stage / semangat restorasi
+        /// - neutral: Menenangkan satwa, pengamatan tenang, dan analisis bukti
+        /// </summary>
+        public Sprite GetPenjelajahHeadSprite(DialogueLine line = null)
+        {
+            string emotion = DeterminePenjelajahEmotion(line);
+            switch (emotion)
+            {
+                case "angry":
+                    return penjelajahHeadAngry ?? Resources.Load<Sprite>("FigmaUI/Kepala Karakter_angry") ?? Resources.Load<Sprite>("Character/penjelajah_portrait_angry");
+                case "shocked":
+                    return penjelajahHeadShocked ?? Resources.Load<Sprite>("FigmaUI/Kepala Karakter_shocked") ?? Resources.Load<Sprite>("Character/penjelajah_portrait_shocked");
+                case "happy":
+                    return penjelajahHeadHappy ?? Resources.Load<Sprite>("FigmaUI/Kepala Karakter_happy") ?? Resources.Load<Sprite>("Character/penjelajah_portrait_happy");
+                default:
+                    return penjelajahHeadNeutral ?? penjelajahHead ?? Resources.Load<Sprite>("FigmaUI/Kepala Karakter_neutral") ?? Resources.Load<Sprite>("Character/penjelajah_portrait_neutral");
+            }
+        }
+
+        /// <summary>
+        /// Mendapatkan Sprite Tubuh Penuh Penjelajah (Chibi/Stage Actor) sesuai emosi kontekstual.
+        /// </summary>
+        public Sprite GetPenjelajahBodySprite(DialogueLine line = null)
+        {
+            string emotion = DeterminePenjelajahEmotion(line);
+            switch (emotion)
+            {
+                case "angry":
+                    return penjelajahBodyAngry ?? Resources.Load<Sprite>("Character/penjelajah_angry");
+                case "shocked":
+                    return penjelajahBodyShocked ?? Resources.Load<Sprite>("Character/penjelajah_shocked");
+                case "happy":
+                    return penjelajahBodyHappy ?? Resources.Load<Sprite>("Character/penjelajah_happy");
+                default:
+                    return penjelajahBodyNeutral ?? Resources.Load<Sprite>("Character/penjelajah_neutral") ?? Resources.Load<Sprite>("Character/penjelajah");
+            }
+        }
+
+        /// <summary>
+        /// Menganalisis skrip percakapan dan menentukan ekspresi emosi yang paling tepat bagi Penjelajah.
+        /// </summary>
+        public string DeterminePenjelajahEmotion(DialogueLine line)
+        {
+            if (line == null) return "neutral";
+
+            // 1. Cek langsung portraitKey jika ada spesifikasi emosi eksplisit
+            string key = (line.portraitKey ?? "").ToLowerInvariant();
+            if (key.Contains("angry") || key.Contains("marah")) return "angry";
+            if (key.Contains("shock") || key.Contains("kaget") || key.Contains("sedih") || key.Contains("cemas")) return "shocked";
+            if (key.Contains("happy") || key.Contains("senang") || key.Contains("semangat")) return "happy";
+            if (key.Contains("neutral") || key.Contains("serius")) return "neutral";
+
+            // 2. Analisis berbasis teks naratif percakapan
+            string text = (line.text ?? "").ToLowerInvariant();
+            if (text.Contains("parah dari yang kubayangkan") || text.Contains("terbakar") || text.Contains("asap") || text.Contains("hancur") || text.Contains("terluka"))
+                return "shocked";
+            if (text.Contains("pembukaan lahan secara paksa") || text.Contains("tidak bisa dianggap sebagai hal biasa") || 
+                text.Contains("tidak akan mengabaikan") || text.Contains("tidak datang tanpa bukti") || 
+                text.Contains("tidak bertanggung jawab") || text.Contains("merusak") || text.Contains("siapa yang bertanggung jawab"))
+                return "angry";
+            if (text.Contains("memutuskan untuk membantu") || text.Contains("terus menelusuri") || 
+                text.Contains("mencari bagian yang belum") || text.Contains("berhasil") || 
+                text.Contains("menjaga lingkungan memiliki arti") || text.Contains("mulailah dengan peduli") || text.Contains("aman bersama kami"))
+                return "happy";
+            if (text.Contains("tenang") || text.Contains("tidak akan menyakitimu") || text.Contains("mengakui kesalahan") || text.Contains("pulih"))
+                return "neutral";
+
+            // 3. Fallback berdasarkan Scene atau posisi dialog aktif
+            if (currentDialogueLines != null && currentDialogueLines.Count > 0)
+            {
+                var first = currentDialogueLines[0];
+                if (CareStoryDatabase.Scene03_PenjelajahTiba != null && CareStoryDatabase.Scene03_PenjelajahTiba.Count > 0 && first == CareStoryDatabase.Scene03_PenjelajahTiba[0]) return "shocked";
+                if (CareStoryDatabase.Scene04_SatwaTerluka != null && CareStoryDatabase.Scene04_SatwaTerluka.Count > 0 && first == CareStoryDatabase.Scene04_SatwaTerluka[0]) return "neutral";
+                if (CareStoryDatabase.Scene05_MisiDimulai != null && CareStoryDatabase.Scene05_MisiDimulai.Count > 0 && first == CareStoryDatabase.Scene05_MisiDimulai[0]) return "happy";
+                if (CareStoryDatabase.BossStage1_Intro != null && CareStoryDatabase.BossStage1_Intro.Count > 0 && first == CareStoryDatabase.BossStage1_Intro[0]) return "angry";
+                if (CareStoryDatabase.BossStage1_Defeat != null && CareStoryDatabase.BossStage1_Defeat.Count > 0 && first == CareStoryDatabase.BossStage1_Defeat[0]) return "happy";
+                if (CareStoryDatabase.BossStage2_Intro != null && CareStoryDatabase.BossStage2_Intro.Count > 0 && first == CareStoryDatabase.BossStage2_Intro[0]) return "angry";
+                if (CareStoryDatabase.BossStage2_Defeat != null && CareStoryDatabase.BossStage2_Defeat.Count > 0 && first == CareStoryDatabase.BossStage2_Defeat[0]) return "happy";
+                if (CareStoryDatabase.BossStage3_Intro != null && CareStoryDatabase.BossStage3_Intro.Count > 0 && first == CareStoryDatabase.BossStage3_Intro[0]) return "angry";
+                if (CareStoryDatabase.BossStage3_Defeat != null && CareStoryDatabase.BossStage3_Defeat.Count > 0 && first == CareStoryDatabase.BossStage3_Defeat[0]) return "neutral";
+                if (CareStoryDatabase.Ending_Scene != null && CareStoryDatabase.Ending_Scene.Count > 0 && first == CareStoryDatabase.Ending_Scene[0]) return "happy";
+            }
+
+            return "neutral";
         }
 
         /// <summary>

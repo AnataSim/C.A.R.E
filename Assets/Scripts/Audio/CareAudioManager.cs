@@ -142,6 +142,22 @@ namespace CARE.Audio
         public void PlayLevelClearSFX() => PlaySFX(sfxLevelClear);
         public void PlayStageClearSFX() => PlaySFX(sfxStageClear);
         public void PlayAnimalUnlockSFX() => PlaySFX(sfxAnimalUnlock);
+
+        public bool IsMuted { get; private set; } = false;
+
+        public void ToggleMute()
+        {
+            SetMute(!IsMuted);
+        }
+
+        public void SetMute(bool mute)
+        {
+            IsMuted = mute;
+            if (bgmSource != null) bgmSource.mute = IsMuted;
+            if (ambienceSource != null) ambienceSource.mute = IsMuted;
+            if (sfxSource != null) sfxSource.mute = IsMuted;
+            AudioListener.pause = IsMuted;
+        }
     }
 }
 

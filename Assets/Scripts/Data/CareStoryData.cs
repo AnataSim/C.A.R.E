@@ -90,18 +90,18 @@ namespace CARE.Story
         public static List<DialogueLine> Scene03_PenjelajahTiba = new List<DialogueLine>()
         {
             new DialogueLine("NARATOR", "Seorang penjelajah tiba di kawasan tersebut setelah mengetahui bahwa hutan mengalami kebakaran.", "none", "", "Environtment/BackgroundOpening", "bottom", "mc"),
-            new DialogueLine("PENJELAJAH", "Kondisi hutan ini lebih parah dari yang kubayangkan. Aku harus memeriksa keadaan di sekitar.", "penjelajah", "", "Environtment/BackgroundOpening", "bottom", "mc")
+            new DialogueLine("PENJELAJAH", "Kondisi hutan ini lebih parah dari yang kubayangkan. Aku harus memeriksa keadaan di sekitar.", "penjelajah_shocked", "", "Environtment/BackgroundOpening", "bottom", "mc")
         };
 
         public static List<DialogueLine> Scene04_SatwaTerluka = new List<DialogueLine>()
         {
             new DialogueLine("NARATOR", "Di dekat pepohonan yang rusak, penjelajah menemukan seekor satwa yang masih berada di lokasi.", "none", "", "Environtment/BackgroundOpening", "top", "animal"),
-            new DialogueLine("PENJELAJAH", "Tenang. Aku tidak akan menyakitimu. Aku akan mencari cara agar kamu bisa dibawa ke tempat yang lebih aman.", "penjelajah", "", "Environtment/BackgroundOpening", "top", "both")
+            new DialogueLine("PENJELAJAH", "Tenang. Aku tidak akan menyakitimu. Aku akan mencari cara agar kamu bisa dibawa ke tempat yang lebih aman.", "penjelajah_neutral", "", "Environtment/BackgroundOpening", "top", "both")
         };
 
         public static List<DialogueLine> Scene05_MisiDimulai = new List<DialogueLine>()
         {
-            new DialogueLine("PENJELAJAH", "Penjelajah memutuskan untuk membantu satwa yang terdampak sekaligus menelusuri petunjuk di sekitar hutan.", "none", "", "color_maroon", "center_card", "none"),
+            new DialogueLine("PENJELAJAH", "Penjelajah memutuskan untuk membantu satwa yang terdampak sekaligus menelusuri petunjuk di sekitar hutan.", "penjelajah_happy", "", "color_maroon", "center_card", "none"),
             new DialogueLine("NARATOR", "Sebelum melanjutkan perjalanan, penjelajah memastikan satwa tersebut mendapat pertolongan yang diperlukan.", "none", "", "color_maroon", "center_card", "none"),
             new DialogueLine("UI / PETUNJUK", "PERJALANAN DIMULAI!", "none", "nature", "color_maroon", "center_card", "none")
         };
@@ -120,16 +120,16 @@ namespace CARE.Story
         {
             new DialogueLine("NARATOR", "Setelah mengumpulkan petunjuk dari dua lokasi, penjelajah menemukan seseorang yang tampaknya mengetahui lebih banyak tentang perubahan kawasan ini.", "none", "", "Environtment/scene_sawit_man"),
             new DialogueLine("DOCTOR SAWIT MAN", "Kalian sudah mengumpulkan cukup banyak catatan. Seharusnya kalian berhenti sampai di sini.", "sawit_man", "", "Environtment/scene_sawit_man"),
-            new DialogueLine("PENJELAJAH", "Kami menemukan perubahan pada kawasan hutan dan dampaknya terhadap satwa. Kami ingin tahu siapa yang bertanggung jawab.", "penjelajah", "", "Environtment/scene_sawit_man"),
+            new DialogueLine("PENJELAJAH", "Kami menemukan perubahan pada kawasan hutan dan dampaknya terhadap satwa. Kami ingin tahu siapa yang bertanggung jawab.", "penjelajah_angry", "", "Environtment/scene_sawit_man"),
             new DialogueLine("DOCTOR SAWIT MAN", "Kalian hanya melihat sebagian kecil dari persoalan ini. Kalian tidak tahu apa yang sedang kalian hadapi.", "sawit_man", "", "Environtment/scene_sawit_man"),
-            new DialogueLine("PENJELAJAH", "Kerusakan habitat tidak bisa dianggap sebagai hal biasa. Kami akan memastikan petunjuk ini diperiksa.", "penjelajah", "", "Environtment/scene_sawit_man"),
+            new DialogueLine("PENJELAJAH", "Kerusakan habitat tidak bisa dianggap sebagai hal biasa. Kami akan memastikan petunjuk ini diperiksa.", "penjelajah_angry", "", "Environtment/scene_sawit_man"),
             new DialogueLine("UI / PETUNJUK", "HADAPI DOCTOR SAWIT MAN. Selesaikan tantangan boss untuk melanjutkan misi.", "none", "", "Environtment/scene_sawit_man")
         };
 
         public static List<DialogueLine> BossStage1_Defeat = new List<DialogueLine>()
         {
             new DialogueLine("DOCTOR SAWIT MAN", "Kalian belum memahami seluruh ceritanya. Ini belum berakhir.", "sawit_man", "", "Environtment/scene_sawit_man"),
-            new DialogueLine("PENJELAJAH", "Kami akan terus menelusuri petunjuk yang ada.", "penjelajah", "", "Environtment/scene_sawit_man"),
+            new DialogueLine("PENJELAJAH", "Kami akan terus menelusuri petunjuk yang ada.", "penjelajah_happy", "", "Environtment/scene_sawit_man"),
             new DialogueLine("NARATOR", "Doctor Sawit Man mundur. Petunjuk yang terkumpul membuka jalan untuk melanjutkan investigasi.", "none", "", "Environtment/scene_sawit_man"),
             new DialogueLine("NARATOR", "Misi pada Stage ini telah selesai. Lanjutkan perjalanan untuk memulihkan kawasan berikutnya.", "none", "", "Environtment/scene_sawit_man")
         };
@@ -138,16 +138,16 @@ namespace CARE.Story
         {
             new DialogueLine("NARATOR", "Catatan dan dokumentasi dari Stage sebelumnya membantu penjelajah menelusuri lokasi berikutnya.", "none", "", "Environtment/scene_sawit_man"),
             new DialogueLine("DOCTOR SAWIT MAN", "Kalian masih mengikuti jejak itu? Aku sudah memperingatkan kalian untuk berhenti.", "sawit_man", "", "Environtment/scene_sawit_man"),
-            new DialogueLine("PENJELAJAH", "Petunjuk dari lokasi berbeda saling berkaitan. Kami tidak akan mengabaikan kerusakan yang terjadi.", "penjelajah", "", "Environtment/scene_sawit_man"),
+            new DialogueLine("PENJELAJAH", "Petunjuk dari lokasi berbeda saling berkaitan. Kami tidak akan mengabaikan kerusakan yang terjadi.", "penjelajah_angry", "", "Environtment/scene_sawit_man"),
             new DialogueLine("DOCTOR SAWIT MAN", "Satu kawasan yang rusak bukan berarti kalian memahami seluruh persoalannya.", "sawit_man", "", "Environtment/scene_sawit_man"),
-            new DialogueLine("PENJELAJAH", "Justru karena itu kami mengumpulkan informasi dari beberapa tempat. Semua petunjuk harus diperiksa.", "penjelajah", "", "Environtment/scene_sawit_man"),
+            new DialogueLine("PENJELAJAH", "Justru karena itu kami mengumpulkan informasi dari beberapa tempat. Semua petunjuk harus diperiksa.", "penjelajah_angry", "", "Environtment/scene_sawit_man"),
             new DialogueLine("UI / PETUNJUK", "DOCTOR SAWIT MAN KEMBALI MENGHADANG. Selesaikan tantangan boss.", "none", "", "Environtment/scene_sawit_man")
         };
 
         public static List<DialogueLine> BossStage2_Defeat = new List<DialogueLine>()
         {
             new DialogueLine("DOCTOR SAWIT MAN", "Kalian semakin dekat, tetapi masih ada satu bagian yang belum kalian lihat.", "sawit_man", "", "Environtment/scene_sawit_man"),
-            new DialogueLine("PENJELAJAH", "Kalau begitu, kami akan mencari bagian yang belum ditemukan itu.", "penjelajah", "", "Environtment/scene_sawit_man"),
+            new DialogueLine("PENJELAJAH", "Kalau begitu, kami akan mencari bagian yang belum ditemukan itu.", "penjelajah_happy", "", "Environtment/scene_sawit_man"),
             new DialogueLine("NARATOR", "Doctor Sawit Man kembali mundur. Petunjuk yang diperoleh mengarah pada area pemulihan hutan.", "none", "", "Environtment/scene_sawit_man"),
             new DialogueLine("NARATOR", "Misi pada Stage ini telah selesai. Lanjutkan perjalanan untuk memulihkan kawasan berikutnya.", "none", "", "Environtment/scene_sawit_man")
         };
@@ -156,9 +156,9 @@ namespace CARE.Story
         {
             new DialogueLine("NARATOR", "Dari seluruh petunjuk yang dikumpulkan, penjelajah akhirnya menemukan hubungan antara keputusan pembukaan lahan dan kerusakan yang terjadi di kawasan hutan.", "none", "", "Environtment/scene_sawit_man"),
             new DialogueLine("DOCTOR SAWIT MAN", "Kalian berhasil sampai sejauh ini. Apa lagi yang ingin kalian buktikan?", "sawit_man", "", "Environtment/scene_sawit_man"),
-            new DialogueLine("PENJELAJAH", "Petunjuk dari beberapa lokasi menunjukkan pola yang sama. Kami tidak akan membiarkan kerusakan ini diabaikan.", "penjelajah", "", "Environtment/scene_sawit_man"),
+            new DialogueLine("PENJELAJAH", "Petunjuk dari beberapa lokasi menunjukkan pola yang sama. Kami tidak akan membiarkan kerusakan ini diabaikan.", "penjelajah_angry", "", "Environtment/scene_sawit_man"),
             new DialogueLine("DOCTOR SAWIT MAN", "Aku mengira pembukaan lahan akan memberi keuntungan tanpa menimbulkan akibat sebesar ini.", "sawit_man", "", "Environtment/scene_sawit_man"),
-            new DialogueLine("PENJELAJAH", "Keputusan yang tidak bertanggung jawab berdampak pada hutan dan kehidupan satwa. Dampaknya tidak bisa dihapus begitu saja.", "penjelajah", "", "Environtment/scene_sawit_man"),
+            new DialogueLine("PENJELAJAH", "Keputusan yang tidak bertanggung jawab berdampak pada hutan dan kehidupan satwa. Dampaknya tidak bisa dihapus begitu saja.", "penjelajah_angry", "", "Environtment/scene_sawit_man"),
             new DialogueLine("DOCTOR SAWIT MAN", "Aku tidak bisa menyangkal catatan dan dokumentasi yang kalian temukan.", "sawit_man", "", "Environtment/scene_sawit_man"),
             new DialogueLine("UI / PETUNJUK", "PERTARUNGAN TERAKHIR. Selesaikan tantangan untuk mengakhiri konflik.", "none", "", "Environtment/scene_sawit_man")
         };
@@ -166,7 +166,7 @@ namespace CARE.Story
         public static List<DialogueLine> BossStage3_Defeat = new List<DialogueLine>()
         {
             new DialogueLine("DOCTOR SAWIT MAN", "Aku mengakui bahwa tindakanku telah menyebabkan kerusakan. Aku harus bertanggung jawab atas keputusan itu.", "sawit_man", "", "Environtment/scene_victory"),
-            new DialogueLine("PENJELAJAH", "Mengakui kesalahan adalah langkah awal. Pemulihan hutan membutuhkan tindakan nyata dan pengawasan.", "penjelajah", "", "Environtment/scene_victory"),
+            new DialogueLine("PENJELAJAH", "Mengakui kesalahan adalah langkah awal. Pemulihan hutan membutuhkan tindakan nyata dan pengawasan.", "penjelajah_neutral", "", "Environtment/scene_victory"),
             new DialogueLine("DOCTOR SAWIT MAN", "Aku bersedia menyerahkan informasi yang kuberikan dan mendukung proses pemulihan sesuai aturan yang berlaku.", "sawit_man", "", "Environtment/scene_victory"),
             new DialogueLine("NARATOR", "Konfrontasi berakhir. Namun, pekerjaan untuk memulihkan hutan dan melindungi satwa masih harus dilanjutkan.", "none", "", "Environtment/scene_victory"),
             new DialogueLine("NARATOR", "Misi pada Stage ini telah selesai. Lanjutkan perjalanan untuk memulihkan kawasan berikutnya.", "none", "", "Environtment/scene_victory")
@@ -177,10 +177,10 @@ namespace CARE.Story
         {
             new DialogueLine("NARATOR", "Setelah rangkaian misi selesai, satwa yang berhasil diselamatkan mendapat tempat yang lebih aman.", "none", "", "Environtment/scene_victory"),
             new DialogueLine("NARATOR", "Pemulihan hutan membutuhkan waktu. Pepohonan, sumber air, dan tempat berlindung perlu dijaga agar ekosistem dapat kembali berfungsi.", "none", "", "Environtment/scene_victory"),
-            new DialogueLine("PENJELAJAH", "Kita sudah membantu beberapa satwa. Tetapi menjaga hutan tidak berhenti setelah satu misi selesai.", "penjelajah", "", "Environtment/scene_victory"),
+            new DialogueLine("PENJELAJAH", "Kita sudah membantu beberapa satwa. Tetapi menjaga hutan tidak berhenti setelah satu misi selesai.", "penjelajah_happy", "", "Environtment/scene_victory"),
             new DialogueLine("NARATOR", "Hutan bukan sekadar kumpulan pepohonan. Hutan adalah rumah bagi berbagai kehidupan.", "none", "", "Environtment/scene_victory"),
             new DialogueLine("NARATOR", "Melindungi hutan berarti menjaga habitat, sumber makanan, dan keseimbangan ekosistem.", "none", "", "Environtment/scene_victory"),
-            new DialogueLine("PENJELAJAH", "Setiap tindakan untuk menjaga lingkungan memiliki arti. Mulailah dengan peduli dan bertanggung jawab.", "penjelajah", "nature", "Environtment/scene_victory"),
+            new DialogueLine("PENJELAJAH", "Setiap tindakan untuk menjaga lingkungan memiliki arti. Mulailah dengan peduli dan bertanggung jawab.", "penjelajah_happy", "nature", "Environtment/scene_victory"),
             new DialogueLine("UI / PETUNJUK", "C.A.R.E — CEGAH. API. RAWAT. EKOSISTEM. Terima kasih telah membantu menjaga hutan dan satwa.", "none", "", "Environtment/scene_victory")
         };
 

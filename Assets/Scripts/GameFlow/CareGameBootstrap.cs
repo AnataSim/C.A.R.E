@@ -175,7 +175,11 @@ namespace CARE.Core
             // Keyboard shortcuts for smooth testing & accessibility
             if (Input.GetKeyDown(KeyCode.Escape))
             {
-                if (dossierModal != null && dossierModal.activeSelf)
+                if (hiddenObjectPanel != null && hiddenObjectPanel.activeSelf)
+                {
+                    // Match3CombatManager handles Escape internally during active combat
+                }
+                else if (dossierModal != null && dossierModal.activeSelf)
                 {
                     CloseDossierModal();
                 }
@@ -186,6 +190,18 @@ namespace CARE.Core
                 else if (GameFlowManager.Instance != null && GameFlowManager.Instance.currentState != GameState.TitleScreen)
                 {
                     GameFlowManager.Instance.OpenStageMap();
+                }
+            }
+            else if (Input.GetKeyDown(KeyCode.R))
+            {
+                // Instant Save Data Reset Shortcut (Kunci ulang Stage 2 & 3)
+                if (CareSaveManager.Instance != null)
+                {
+                    CareSaveManager.Instance.ResetSaveData();
+                    UpdateStageMapUI();
+                    UpdateLobbyUI();
+                    UpdateTitleScreenLobbyButton();
+                    Debug.Log("[C.A.R.E] Save data di-reset! Stage 2 dan 3 kembali terkunci.");
                 }
             }
             else if (Input.GetKeyDown(KeyCode.L))
@@ -1059,7 +1075,7 @@ namespace CARE.Core
 
             Text titleText = titleObj.AddComponent<Text>();
             titleText.text = "Pilih Levelmu!";
-            titleText.font = gameFont;
+            titleText.font = gameFont ?? Match3CombatManager.GetGameFont();
             titleText.fontSize = 62;
             titleText.fontStyle = FontStyle.Bold;
             titleText.alignment = TextAnchor.MiddleCenter;
@@ -1576,6 +1592,38 @@ namespace CARE.Core
             ttRT.pivot = new Vector2(0f, 1f);
             titleText.alignment = TextAnchor.MiddleLeft;
 
+            // Pause Button (Tombol Settings / Jeda) at top right corner
+            GameObject pauseBtnObj = new GameObject("BtnPauseCombat", typeof(RectTransform));
+            pauseBtnObj.transform.SetParent(panel.transform, false);
+            RectTransform pbtnRT = pauseBtnObj.GetComponent<RectTransform>();
+            pbtnRT.anchorMin = new Vector2(1f, 1f);
+            pbtnRT.anchorMax = new Vector2(1f, 1f);
+            pbtnRT.pivot = new Vector2(1f, 1f);
+            pbtnRT.anchoredPosition = new Vector2(-20f, -15f);
+            pbtnRT.sizeDelta = new Vector2(160f, 48f);
+
+            Image pauseBtnImg = pauseBtnObj.AddComponent<Image>();
+            Sprite settingsSprite = Resources.Load<Sprite>("FigmaUI/Tombol Settings");
+            if (settingsSprite != null)
+            {
+                pauseBtnImg.sprite = settingsSprite;
+                pauseBtnImg.preserveAspect = true;
+            }
+            else
+            {
+                pauseBtnImg.color = new Color(0.12f, 0.28f, 0.44f, 0.95f);
+            }
+            Button pauseButton = pauseBtnObj.AddComponent<Button>();
+            pauseButton.onClick.AddListener(() =>
+            {
+                if (Match3CombatManager.Instance != null) Match3CombatManager.Instance.TogglePause();
+            });
+
+            if (settingsSprite == null)
+            {
+                CreateUIText("PauseBtnText", pauseBtnObj.transform, "⏸️ JEDA", 18, Color.white, FontStyle.Bold, Vector2.zero, new Vector2(150f, 40f));
+            }
+
             // Enemy Name Tag (Top Center)
             Text enemyNameText = CreateUIText("EnemyName", panel.transform, "DOCTOR SAWIT MAN", 18, new Color(0.95f, 0.85f, 0.3f), FontStyle.Bold, new Vector2(0, -15), new Vector2(700, 30));
             RectTransform entRT = enemyNameText.GetComponent<RectTransform>();
@@ -1798,6 +1846,29 @@ namespace CARE.Core
             Button loseExitBtn = CreateUIButton("BtnLoseExit", loseCard.transform, "🗺️ PETA MISI", new Vector2(160, -140), new Vector2(260, 60), new Color(0.3f, 0.35f, 0.4f), null);
             loseModal.SetActive(false);
 
+            // 7. Pause Modal
+            GameObject pauseModal = CreateFullScreenPanel("PauseModal", panel.transform, new Color(0f, 0f, 0f, 0.85f));
+            GameObject pauseCard = CreateUIBox("PauseCard", pauseModal.transform, new Color(0.06f, 0.16f, 0.28f, 0.98f));
+            RectTransform pauseCardRT = pauseCard.GetComponent<RectTransform>();
+            pauseCardRT.sizeDelta = new Vector2(720f, 560f);
+            pauseCardRT.anchoredPosition = Vector2.zero;
+
+            Image pcImg = pauseCard.GetComponent<Image>();
+            Sprite pBoxSp = Resources.Load<Sprite>("FigmaUI/Box Info") ?? Resources.Load<Sprite>("FigmaUI/Box");
+            if (pBoxSp != null) { pcImg.sprite = pBoxSp; pcImg.preserveAspect = true; }
+
+            CreateUIText("PauseTitle", pauseCard.transform, "⏸️ PERMAINAN DIJEDA", 32, new Color(1f, 0.88f, 0.3f), FontStyle.Bold, new Vector2(0f, 210f), new Vector2(660f, 50f));
+            CreateUIText("PauseDesc", pauseCard.transform, "Atur strategimu atau istirahat sejenak sebelum memukul mundur Dr. Sawit Man!", 18, new Color(0.85f, 0.92f, 1f), FontStyle.Normal, new Vector2(0f, 150f), new Vector2(620f, 44f));
+
+            Button btnResume = CreateUIButton("BtnPauseResume", pauseCard.transform, "▶ LANJUTKAN BERMAIN", new Vector2(0f, 80f), new Vector2(440f, 55f), new Color(0.18f, 0.65f, 0.32f), null);
+            Button btnMute = CreateUIButton("BtnPauseMute", pauseCard.transform, "🔊 SUARA: NYALA (ON)", new Vector2(0f, 15f), new Vector2(440f, 55f), new Color(0.12f, 0.42f, 0.68f), null);
+            Text muteTxt = btnMute.GetComponentInChildren<Text>();
+            Button btnRestart = CreateUIButton("BtnPauseRestart", pauseCard.transform, "🔄 ULANGI LEVEL", new Vector2(0f, -50f), new Vector2(440f, 55f), new Color(0.85f, 0.52f, 0.12f), null);
+            Button btnStageMap = CreateUIButton("BtnPauseStageMap", pauseCard.transform, "🗺️ PETA TAHAPAN / PILIH LEVEL", new Vector2(0f, -115f), new Vector2(440f, 55f), new Color(0.24f, 0.32f, 0.42f), null);
+            Button btnResetProgress = CreateUIButton("BtnPauseResetSave", pauseCard.transform, "⚠️ RESET PROGRES (KUNCI ULANG STAGE 2 & 3)", new Vector2(0f, -185f), new Vector2(440f, 50f), new Color(0.65f, 0.18f, 0.18f), null);
+
+            pauseModal.SetActive(false);
+
             // Register with Match3CombatManager
             if (Match3CombatManager.Instance != null)
             {
@@ -1826,6 +1897,16 @@ namespace CARE.Core
                     loseDescText,
                     loseRetryBtn,
                     loseExitBtn
+                );
+
+                Match3CombatManager.Instance.SetupPauseUI(
+                    pauseModal,
+                    btnResume,
+                    btnRestart,
+                    btnStageMap,
+                    btnMute,
+                    muteTxt,
+                    btnResetProgress
                 );
             }
 

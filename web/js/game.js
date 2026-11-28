@@ -162,8 +162,44 @@ class CareGame {
       this.showLevels();
     });
 
+    const restartBtn = document.getElementById("btn-pause-restart");
+    if (restartBtn) {
+      restartBtn.addEventListener("click", () => {
+        audioMgr.playSFX("click");
+        this.pauseModal.style.display = "none";
+        this.startLevelGameplay();
+      });
+    }
+
+    const resetBtn = document.getElementById("btn-pause-reset");
+    if (resetBtn) {
+      resetBtn.addEventListener("click", () => {
+        audioMgr.playSFX("click");
+        this.unlockedLevels = [1];
+        localStorage.setItem("care_unlocked_levels", JSON.stringify([1]));
+        localStorage.removeItem("care_prologue_done");
+        this.pauseModal.style.display = "none";
+        this.showLevels();
+      });
+    }
+
     this.combatDialogModal.addEventListener("click", () => {
       this.advanceCombatDialog();
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" || e.key === "p" || e.key === "P") {
+        if (this.currentScreen === "gameplay") {
+          const isPaused = this.pauseModal.style.display === "flex";
+          this.pauseModal.style.display = isPaused ? "none" : "flex";
+          audioMgr.playSFX("click");
+        }
+      } else if (e.key === "r" || e.key === "R") {
+        this.unlockedLevels = [1];
+        localStorage.setItem("care_unlocked_levels", JSON.stringify([1]));
+        localStorage.removeItem("care_prologue_done");
+        if (this.currentScreen === "levels") this.showLevels();
+      }
     });
   }
 
@@ -354,7 +390,7 @@ class CareGame {
     audioMgr.playBGM(bgmKey);
 
     this.score = 0;
-    this.movesLeft = lvl.id === 1 ? 25 : lvl.id === 2 ? 22 : 20;
+    this.movesLeft = lvl.id === 1 ? 16 : lvl.id === 2 ? 14 : 12;
     this.bossMaxHp = lvl.bossHp;
     this.bossHp = lvl.bossHp;
 

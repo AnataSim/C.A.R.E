@@ -118,6 +118,16 @@ namespace CARE.Gameplay
         private Button defeatRetryBtn;
         private Button defeatExitBtn;
 
+        // Pause Modal
+        public bool IsPaused { get; private set; } = false;
+        private GameObject pauseModal;
+        private Button pauseResumeBtn;
+        private Button pauseRestartBtn;
+        private Button pauseExitBtn;
+        private Button pauseMuteBtn;
+        private Text pauseMuteBtnText;
+        private Button pauseResetProgressBtn;
+
         // Internal Grid
         private Match3Tile[,] grid = new Match3Tile[COLUMNS, ROWS];
         private Match3Tile selectedTile = null;
@@ -174,6 +184,23 @@ namespace CARE.Gameplay
 
         private void Update()
         {
+            // 0. Toggle Pause Keyboard Hotkeys (Escape or P)
+            if (combatPanel != null && combatPanel.activeSelf && !isEnemyDefeated)
+            {
+                if (victoryModal == null || !victoryModal.activeSelf)
+                {
+                    if (defeatModal == null || !defeatModal.activeSelf)
+                    {
+                        if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P))
+                        {
+                            TogglePause();
+                        }
+                    }
+                }
+            }
+
+            if (IsPaused) return;
+
             // 1. Timer Countdown
             if (IsTimerRunning && !isEnemyDefeated && combatPanel != null && combatPanel.activeSelf)
             {
@@ -369,6 +396,118 @@ namespace CARE.Gameplay
             if (combatPanel != null) combatPanel.SetActive(false);
         }
 
+        public void SetupPauseUI(
+            GameObject modal,
+            Button resumeBtn,
+            Button restartBtn,
+            Button exitBtn,
+            Button muteBtn,
+            Text muteTxt,
+            Button resetBtn = null)
+        {
+            pauseModal = modal;
+            pauseResumeBtn = resumeBtn;
+            pauseRestartBtn = restartBtn;
+            pauseExitBtn = exitBtn;
+            pauseMuteBtn = muteBtn;
+            pauseMuteBtnText = muteTxt;
+            pauseResetProgressBtn = resetBtn;
+
+            if (pauseResumeBtn != null)
+            {
+                pauseResumeBtn.onClick.RemoveAllListeners();
+                pauseResumeBtn.onClick.AddListener(() => SetPause(false));
+            }
+
+            if (pauseRestartBtn != null)
+            {
+                pauseRestartBtn.onClick.RemoveAllListeners();
+                pauseRestartBtn.onClick.AddListener(RestartCombat);
+            }
+
+            if (pauseExitBtn != null)
+            {
+                pauseExitBtn.onClick.RemoveAllListeners();
+                pauseExitBtn.onClick.AddListener(() =>
+                {
+                    SetPause(false);
+                    IsTimerRunning = false;
+                    if (CARE.Core.GameFlowManager.Instance != null)
+                    {
+                        CARE.Core.GameFlowManager.Instance.OpenStageMap();
+                    }
+                });
+            }
+
+            if (pauseMuteBtn != null)
+            {
+                pauseMuteBtn.onClick.RemoveAllListeners();
+                pauseMuteBtn.onClick.AddListener(() =>
+                {
+                    if (CARE.Audio.CareAudioManager.Instance != null)
+                    {
+                        CARE.Audio.CareAudioManager.Instance.ToggleMute();
+                        UpdatePauseMuteText();
+                    }
+                });
+            }
+
+            if (pauseResetProgressBtn != null)
+            {
+                pauseResetProgressBtn.onClick.RemoveAllListeners();
+                pauseResetProgressBtn.onClick.AddListener(() =>
+                {
+                    if (CARE.Data.CareSaveManager.Instance != null)
+                    {
+                        CARE.Data.CareSaveManager.Instance.ResetSaveData();
+                    }
+                    SetPause(false);
+                    IsTimerRunning = false;
+                    if (CARE.Core.GameFlowManager.Instance != null)
+                    {
+                        CARE.Core.GameFlowManager.Instance.OpenStageMap();
+                    }
+                });
+            }
+
+            if (pauseModal != null) pauseModal.SetActive(false);
+        }
+
+        public void TogglePause()
+        {
+            SetPause(!IsPaused);
+        }
+
+        public void SetPause(bool pause)
+        {
+            if (combatPanel == null || !combatPanel.activeSelf || isEnemyDefeated) return;
+            if (victoryModal != null && victoryModal.activeSelf) return;
+            if (defeatModal != null && defeatModal.activeSelf) return;
+
+            IsPaused = pause;
+            if (pauseModal != null)
+            {
+                pauseModal.SetActive(IsPaused);
+                UpdatePauseMuteText();
+            }
+        }
+
+        public void RestartCombat()
+        {
+            if (pauseModal != null) pauseModal.SetActive(false);
+            IsPaused = false;
+            StartCombat(currentStageNumber, currentLevelNumber, currentLocationName, onCombatCompleteCallback);
+        }
+
+        public void UpdatePauseMuteText()
+        {
+            if (pauseMuteBtnText != null && CARE.Audio.CareAudioManager.Instance != null)
+            {
+                bool isMuted = CARE.Audio.CareAudioManager.Instance.IsMuted;
+                pauseMuteBtnText.text = isMuted ? "🔊 SUARA: MATI (MUTE)" : "🔊 SUARA: NYALA (ON)";
+            }
+        }
+
         #endregion
 
         #region Start Combat
@@ -390,7 +529,9 @@ namespace CARE.Gameplay
             if (combatPanel != null) combatPanel.SetActive(true);
             if (victoryModal != null) victoryModal.SetActive(false);
             if (defeatModal != null) defeatModal.SetActive(false);
+            if (pauseModal != null) pauseModal.SetActive(false);
 
+            IsPaused = false;
             isEnemyDefeated = false;
             isBossMoving = true;
             Score = 0;
@@ -467,67 +608,67 @@ namespace CARE.Gameplay
 
         private void SetupLevelBalancing(int stage, int level)
         {
-            // Difficulty Scaling:
-            // S1 L1: Easiest (24 turns, 60s, speed 190, 4 types, 0% rigged)
-            // S1 L2: Easy-Medium (20 turns, 50s, speed 240, 5 types, 25% rigged)
-            // S2 L1: Medium (18 turns, 42s, speed 300, 5 types, 45% rigged)
-            // S2 L2: Medium-Hard (16 turns, 35s, speed 360, 5 types, 65% rigged)
-            // S3 L1: Hard (14 turns, 30s, speed 440, 6 types, 80% rigged)
-            // S3 L2: Boss Final / Extreme (12 turns, 25s, speed 520, 6 types, 90% rigged)
+            // Difficulty Scaling (Ditingkatkan lebih menantang & taktis sesuai permintaan):
+            // S1 L1: Menantang (16 turns, 45s, speed 280, HP 750, 5 types)
+            // S1 L2: Sulit (14 turns, 40s, speed 340, HP 950, 5 types)
+            // S2 L1: Hard (14 turns, 38s, speed 380, HP 1250, 6 types)
+            // S2 L2: Very Hard (13 turns, 34s, speed 430, HP 1500, 6 types)
+            // S3 L1: Extreme (12 turns, 32s, speed 480, HP 2000, 6 types)
+            // S3 L2: Boss Final Master (10 turns, 28s, speed 560, HP 2600, 6 types)
 
             if (stage == 1 && level == 1)
             {
-                TargetMaxHP = 400;
-                MaxTurns = 24;
-                MaxLevelTime = 60f;
-                bossPatrolSpeed = 190f;
-                activeTileTypeCount = 4;
-                riggedSpawnProbability = 0.0f;
+                TargetMaxHP = 750;
+                MaxTurns = 16;
+                MaxLevelTime = 45f;
+                bossPatrolSpeed = 280f;
+                activeTileTypeCount = 5;
+                riggedSpawnProbability = 0.35f;
             }
             else if (stage == 1 && level == 2)
             {
-                TargetMaxHP = 550;
-                MaxTurns = 20;
-                MaxLevelTime = 50f;
-                bossPatrolSpeed = 240f;
+                TargetMaxHP = 950;
+                MaxTurns = 14;
+                MaxLevelTime = 40f;
+                bossPatrolSpeed = 340f;
                 activeTileTypeCount = 5;
-                riggedSpawnProbability = 0.25f;
+                riggedSpawnProbability = 0.50f;
             }
             else if (stage == 2 && level == 1)
             {
-                TargetMaxHP = 750;
-                MaxTurns = 18;
-                MaxLevelTime = 42f;
-                bossPatrolSpeed = 300f;
-                activeTileTypeCount = 5;
-                riggedSpawnProbability = 0.45f;
+                TargetMaxHP = 1250;
+                MaxTurns = 14;
+                MaxLevelTime = 38f;
+                bossPatrolSpeed = 380f;
+                activeTileTypeCount = 6;
+                riggedSpawnProbability = 0.65f;
             }
             else if (stage == 2 && level == 2)
             {
-                TargetMaxHP = 950;
-                MaxTurns = 16;
-                MaxLevelTime = 35f;
-                bossPatrolSpeed = 360f;
-                activeTileTypeCount = 5;
-                riggedSpawnProbability = 0.65f;
+                TargetMaxHP = 1500;
+                MaxTurns = 13;
+                MaxLevelTime = 34f;
+                bossPatrolSpeed = 430f;
+                activeTileTypeCount = 6;
+                riggedSpawnProbability = 0.75f;
             }
             else if (stage == 3 && level == 1)
             {
-                TargetMaxHP = 1200;
-                MaxTurns = 14;
-                MaxLevelTime = 30f;
-                bossPatrolSpeed = 440f;
+                TargetMaxHP = 2000;
+                MaxTurns = 12;
+                MaxLevelTime = 32f;
+                bossPatrolSpeed = 480f;
                 activeTileTypeCount = 6;
-                riggedSpawnProbability = 0.80f;
+                riggedSpawnProbability = 0.85f;
             }
             else // Stage 3 Level 2 (Final Boss)
             {
-                TargetMaxHP = 1600;
-                MaxTurns = 12;
-                MaxLevelTime = 25f;
-                bossPatrolSpeed = 520f;
+                TargetMaxHP = 2600;
+                MaxTurns = 10;
+                MaxLevelTime = 28f;
+                bossPatrolSpeed = 560f;
                 activeTileTypeCount = 6;
-                riggedSpawnProbability = 0.90f;
+                riggedSpawnProbability = 0.92f;
             }
 
             MovesRemaining = MaxTurns;
@@ -882,7 +1023,7 @@ namespace CARE.Gameplay
 
         public void OnTileClicked(Match3Tile tile)
         {
-            if (!CanPlayerMove || tile == null) return;
+            if (!CanPlayerMove || IsPaused || tile == null) return;
 
             if (selectedTile == null)
             {
