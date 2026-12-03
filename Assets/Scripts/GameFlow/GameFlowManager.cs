@@ -178,6 +178,17 @@ namespace CARE.Core
         /// </summary>
         public void StartStage(int stageNumber)
         {
+            if (stageNumber > 1)
+            {
+                bool unlocked = CareSaveManager.Instance != null && CareSaveManager.Instance.IsStageUnlocked(stageNumber);
+                if (!unlocked)
+                {
+                    if (CareAudioManager.Instance != null) CareAudioManager.Instance.PlayWrongClickSFX();
+                    Debug.LogWarning($"[GameFlowManager] Stage {stageNumber} masih terkunci! Selesaikan Stage {stageNumber - 1} terlebih dahulu.");
+                    return;
+                }
+            }
+
             currentStage = stageNumber;
             currentLevel = 1;
 

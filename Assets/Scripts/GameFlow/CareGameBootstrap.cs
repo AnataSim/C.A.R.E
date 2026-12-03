@@ -1191,12 +1191,14 @@ namespace CARE.Core
             {
                 Sprite s2 = Resources.Load<Sprite>(l2Unlocked ? "FigmaUI/Level 2" : "FigmaUI/(LOCKED) Level 2");
                 if (s2 != null) level2CardImg.sprite = s2;
+                level2CardImg.color = l2Unlocked ? Color.white : new Color(0.65f, 0.65f, 0.65f, 1f);
             }
 
             if (level3CardImg != null)
             {
                 Sprite s3 = Resources.Load<Sprite>(l3Unlocked ? "FigmaUI/Level 3" : "FigmaUI/(LOCKED) Level 3");
                 if (s3 != null) level3CardImg.sprite = s3;
+                level3CardImg.color = l3Unlocked ? Color.white : new Color(0.65f, 0.65f, 0.65f, 1f);
             }
         }
 
