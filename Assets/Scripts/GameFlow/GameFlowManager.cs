@@ -112,20 +112,21 @@ namespace CARE.Core
                 DialogueManager.Instance.StartDialogue(fullOpening, () =>
                 {
                     // Setelah seluruh narasi awal selesai:
-                    // 1. Simpan status bahwa prologue telah selesai ke Local Storage
+                    // 1. Simpan status bahwa prologue telah selesai & buka Harimau Sumatera di Lobby
                     if (CareSaveManager.Instance != null)
                     {
                         CareSaveManager.Instance.SetPrologueCompleted(true);
+                        CareSaveManager.Instance.UnlockAnimal("harimau");
                     }
 
-                    // 2. Buka gembok tombol Lobby Restorasi di Title Screen
+                    // 2. Perbarui UI Lobby
                     if (CareGameBootstrap.Instance != null)
                     {
                         CareGameBootstrap.Instance.UpdateTitleScreenLobbyButton();
                         CareGameBootstrap.Instance.UpdateLobbyUI();
                     }
 
-                    // 3. Audio transition menuju Pilih Levelmu! sesuai desain Figma
+                    // 3. Audio transition menuju Lobby Restorasi
                     if (CareAudioManager.Instance != null)
                     {
                         CareAudioManager.Instance.PlayTransitionSFX();
@@ -133,18 +134,30 @@ namespace CARE.Core
                         CareAudioManager.Instance.PlayRestorationHubBGM();
                     }
 
-                    // 4. Masuk ke Layar Pilih Levelmu!
-                    OpenStageMap();
+                    // 4. Masuk ke Lobby (Map Awal dengan Harimau terbuka)
+                    ShowLobbyRestorasi();
                 });
             }
         }
 
         /// <summary>
-        /// Menampilkan Lobby Restorasi (diarahkan langsung ke Pilih Levelmu! sesuai Figma).
+        /// Menampilkan Lobby Restorasi (Map Awal / Map Setelah Lvl 1 / Map Setelah Lvl 2).
         /// </summary>
         public void ShowLobbyRestorasi()
         {
-            OpenStageMap();
+            currentState = GameState.LobbyRestorasi;
+            HideAllScreens();
+            if (lobbyRestorasiPanel != null) lobbyRestorasiPanel.SetActive(true);
+
+            if (CareGameBootstrap.Instance != null)
+            {
+                CareGameBootstrap.Instance.UpdateLobbyUI();
+            }
+
+            if (CareAudioManager.Instance != null)
+            {
+                CareAudioManager.Instance.PlayRestorationHubBGM();
+            }
         }
 
         /// <summary>
@@ -315,8 +328,12 @@ namespace CARE.Core
                 UnlockAnimal("orangutan");
                 ScreenFader.Do(() =>
                 {
-                    if (CareGameBootstrap.Instance != null) CareGameBootstrap.Instance.UpdateStageMapUI();
-                    OpenStageMap();
+                    if (CareGameBootstrap.Instance != null)
+                    {
+                        CareGameBootstrap.Instance.UpdateLobbyUI();
+                        CareGameBootstrap.Instance.UpdateStageMapUI();
+                    }
+                    ShowLobbyRestorasi();
                 });
             }
             else if (stageNumber == 2)
@@ -324,8 +341,12 @@ namespace CARE.Core
                 UnlockAnimal("gajah_asia");
                 ScreenFader.Do(() =>
                 {
-                    if (CareGameBootstrap.Instance != null) CareGameBootstrap.Instance.UpdateStageMapUI();
-                    OpenStageMap();
+                    if (CareGameBootstrap.Instance != null)
+                    {
+                        CareGameBootstrap.Instance.UpdateLobbyUI();
+                        CareGameBootstrap.Instance.UpdateStageMapUI();
+                    }
+                    ShowLobbyRestorasi();
                 });
             }
             else if (stageNumber == 3)

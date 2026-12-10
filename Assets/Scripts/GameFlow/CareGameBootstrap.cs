@@ -428,11 +428,11 @@ namespace CARE.Core
                 RectTransform grpRT = groupBtn.GetComponent<RectTransform>();
                 if (grpRT != null)
                 {
-                    grpRT.anchorMin = new Vector2(0.5f, 0.68f);
-                    grpRT.anchorMax = new Vector2(0.5f, 0.68f);
+                    grpRT.anchorMin = new Vector2(0.5f, 0.56f);
+                    grpRT.anchorMax = new Vector2(0.5f, 0.56f);
                     grpRT.pivot = new Vector2(0.5f, 0.5f);
                     grpRT.anchoredPosition = Vector2.zero;
-                    grpRT.sizeDelta = new Vector2(760, 270);
+                    grpRT.sizeDelta = new Vector2(1450f, 710f);
                 }
                 Image grpImg = groupBtn.GetComponent<Image>();
                 if (grpImg != null)
@@ -452,11 +452,11 @@ namespace CARE.Core
                 RectTransform playRT = playBtn.GetComponent<RectTransform>();
                 if (playRT != null)
                 {
-                    playRT.anchorMin = new Vector2(0.5f, 0.38f);
-                    playRT.anchorMax = new Vector2(0.5f, 0.38f);
+                    playRT.anchorMin = new Vector2(0.5f, 0.22f);
+                    playRT.anchorMax = new Vector2(0.5f, 0.22f);
                     playRT.pivot = new Vector2(0.5f, 0.5f);
                     playRT.anchoredPosition = Vector2.zero;
-                    playRT.sizeDelta = new Vector2(580, 60);
+                    playRT.sizeDelta = new Vector2(560f, 80f);
                 }
                 Image playImg = playBtn.GetComponent<Image>();
                 if (playImg != null)
@@ -524,22 +524,22 @@ namespace CARE.Core
                 logoImg.sprite = logoCare;
                 logoImg.preserveAspect = true;
                 RectTransform logoRT = logoObj.GetComponent<RectTransform>();
-                logoRT.anchorMin = new Vector2(0.5f, 0.68f);
-                logoRT.anchorMax = new Vector2(0.5f, 0.68f);
+                logoRT.anchorMin = new Vector2(0.5f, 0.56f);
+                logoRT.anchorMax = new Vector2(0.5f, 0.56f);
                 logoRT.pivot = new Vector2(0.5f, 0.5f);
                 logoRT.anchoredPosition = Vector2.zero;
-                logoRT.sizeDelta = new Vector2(760, 270);
+                logoRT.sizeDelta = new Vector2(1450f, 710f);
             }
 
             // KLIK UNTUK MULAI (Figma Sprite)
             GameObject startBtnObj = new GameObject("BtnStartStory", typeof(RectTransform));
             startBtnObj.transform.SetParent(panel.transform, false);
             RectTransform sRT = startBtnObj.GetComponent<RectTransform>();
-            sRT.anchorMin = new Vector2(0.5f, 0.38f);
-            sRT.anchorMax = new Vector2(0.5f, 0.38f);
+            sRT.anchorMin = new Vector2(0.5f, 0.22f);
+            sRT.anchorMax = new Vector2(0.5f, 0.22f);
             sRT.pivot = new Vector2(0.5f, 0.5f);
             sRT.anchoredPosition = Vector2.zero;
-            sRT.sizeDelta = new Vector2(582, 60);
+            sRT.sizeDelta = new Vector2(560f, 80f);
 
             Image sImg = startBtnObj.AddComponent<Image>();
             Sprite startSprite = Resources.Load<Sprite>("FigmaUI/KLIK UNTUK MULAI");
@@ -603,7 +603,8 @@ namespace CARE.Core
             GameObject panel = CreateFullScreenPanel("DialoguePanel", parent, new Color(0.05f, 0.08f, 0.06f, 0.96f));
 
             Image bgImg = panel.GetComponent<Image>();
-            Sprite forestBg = Resources.Load<Sprite>("FigmaUI/Background Opening");
+            Sprite forestBg = Resources.Load<Sprite>("FigmaUI/Concept/background-story");
+            if (forestBg == null) forestBg = Resources.Load<Sprite>("FigmaUI/Background Opening");
             if (forestBg == null) forestBg = Resources.Load<Sprite>("Environtment/BackgroundOpening");
             if (forestBg != null)
             {
@@ -611,15 +612,15 @@ namespace CARE.Core
                 bgImg.color = Color.white;
             }
 
-            // Top-Right SKIP Button (Figma Tombol Skip.png)
+            // SKIP Button right above the right edge of Dialog Box (exampleStoryPrototype.png)
             GameObject skipObj = new GameObject("BtnSkipStory", typeof(RectTransform));
             skipObj.transform.SetParent(panel.transform, false);
             RectTransform skipRT = skipObj.GetComponent<RectTransform>();
-            skipRT.anchorMin = new Vector2(1f, 1f);
-            skipRT.anchorMax = new Vector2(1f, 1f);
-            skipRT.pivot = new Vector2(1f, 1f);
-            skipRT.anchoredPosition = new Vector2(-40f, -30f);
-            skipRT.sizeDelta = new Vector2(140f, 62f);
+            skipRT.anchorMin = new Vector2(0.95f, 0.37f);
+            skipRT.anchorMax = new Vector2(0.95f, 0.37f);
+            skipRT.pivot = new Vector2(1f, 0f);
+            skipRT.anchoredPosition = new Vector2(-15f, 18f);
+            skipRT.sizeDelta = new Vector2(180f, 80f);
 
             Image skipImg = skipObj.AddComponent<Image>();
             Sprite skipSprite = Resources.Load<Sprite>("FigmaUI/Tombol Skip");
@@ -718,18 +719,18 @@ namespace CARE.Core
             portraitImg.raycastTarget = false;
             portraitObj.SetActive(false);
 
-            // Dialogue Card Border / Box (Figma Box Karakter Ngomong.png)
+            // Dialogue Card Border / Box (exampleStoryPrototype.png: FigmaUI/Box)
             GameObject cardBorderObj = new GameObject("DialogueCardBorder", typeof(RectTransform));
             cardBorderObj.transform.SetParent(panel.transform, false);
             RectTransform cardBorderRT = cardBorderObj.GetComponent<RectTransform>();
-            cardBorderRT.anchorMin = new Vector2(0.06f, 0.04f);
-            cardBorderRT.anchorMax = new Vector2(0.94f, 0.36f);
+            cardBorderRT.anchorMin = new Vector2(0.05f, 0.06f);
+            cardBorderRT.anchorMax = new Vector2(0.95f, 0.37f);
             cardBorderRT.offsetMin = Vector2.zero;
             cardBorderRT.offsetMax = Vector2.zero;
 
             Image cardBorderImg = cardBorderObj.AddComponent<Image>();
-            Sprite boxSprite = Resources.Load<Sprite>("FigmaUI/Box Karakter Ngomong");
-            if (boxSprite == null) boxSprite = Resources.Load<Sprite>("FigmaUI/Box");
+            Sprite boxSprite = Resources.Load<Sprite>("FigmaUI/Box");
+            if (boxSprite == null) boxSprite = Resources.Load<Sprite>("FigmaUI/Box Karakter Ngomong");
             if (boxSprite != null)
             {
                 cardBorderImg.sprite = boxSprite;
@@ -778,15 +779,15 @@ namespace CARE.Core
             Text bodyText = bodyObj.AddComponent<Text>();
             bodyText.text = "Menyiapkan narasi...";
             bodyText.font = gameFont;
-            bodyText.fontSize = 28;
+            bodyText.fontSize = 34;
             bodyText.fontStyle = FontStyle.Bold;
-            bodyText.color = new Color(0.28f, 0.10f, 0.10f, 1f);
+            bodyText.color = new Color(0.36f, 0.04f, 0.04f, 1f);
             bodyText.alignment = TextAnchor.MiddleLeft;
             bodyText.horizontalOverflow = HorizontalWrapMode.Wrap;
             bodyText.verticalOverflow = VerticalWrapMode.Overflow;
             bodyText.raycastTarget = false;
 
-            // Continue Indicator (▶)
+            // Continue Indicator (â–¶)
             GameObject indObj = new GameObject("ContinueIndicator", typeof(RectTransform));
             indObj.transform.SetParent(cardFillObj.transform, false);
             RectTransform indRT = indObj.GetComponent<RectTransform>();
@@ -797,7 +798,7 @@ namespace CARE.Core
             indRT.sizeDelta = new Vector2(45f, 45f);
 
             Text continueIndicator = indObj.AddComponent<Text>();
-            continueIndicator.text = "▶";
+            continueIndicator.text = "â–¶";
             continueIndicator.font = gameFont;
             continueIndicator.fontSize = 32;
             continueIndicator.fontStyle = FontStyle.Bold;
@@ -816,6 +817,36 @@ namespace CARE.Core
 
             panel.SetActive(false);
             return panel;
+        }
+
+        private Button CreatePauseConceptButton(Transform parent, string name, string iconSymbol, string label, Vector2 pos, Color bgColor, out Text labelText)
+        {
+            GameObject btnObj = new GameObject(name, typeof(RectTransform));
+            btnObj.transform.SetParent(parent, false);
+            RectTransform rt = btnObj.GetComponent<RectTransform>();
+            rt.anchoredPosition = pos;
+            rt.sizeDelta = new Vector2(160f, 160f);
+
+            Image bg = btnObj.AddComponent<Image>();
+            bg.color = bgColor;
+            Outline ol = btnObj.AddComponent<Outline>();
+            ol.effectColor = Color.black;
+            ol.effectDistance = new Vector2(3f, -3f);
+
+            Button btn = btnObj.AddComponent<Button>();
+            btn.targetGraphic = bg;
+
+            Text iconTxt = CreateUIText("Icon", btnObj.transform, iconSymbol, 64, Color.white, FontStyle.Bold, Vector2.zero, new Vector2(140f, 140f));
+            Outline iconOl = iconTxt.gameObject.AddComponent<Outline>();
+            iconOl.effectColor = Color.black;
+            iconOl.effectDistance = new Vector2(2f, -2f);
+
+            labelText = CreateUIText("Label", btnObj.transform, label, 30, new Color(0.75f, 0.90f, 1f, 1f), FontStyle.Bold, new Vector2(0f, -120f), new Vector2(260f, 50f));
+            Outline lblOl = labelText.gameObject.AddComponent<Outline>();
+            lblOl.effectColor = Color.black;
+            lblOl.effectDistance = new Vector2(2f, -2f);
+
+            return btn;
         }
 
         private GameObject BuildLobbyPanel(Transform parent)
@@ -855,15 +886,24 @@ namespace CARE.Core
                 if (GameFlowManager.Instance != null) GameFlowManager.Instance.ShowTitleScreen();
             });
 
-            // Top Right: Settings Button
+            // Dark-blue Bottom Bar (Concept/Level 1.png)
+            GameObject bottomBar = CreateUIBox("LobbyBottomBar", panel.transform, new Color(0.02f, 0.16f, 0.30f, 1f));
+            RectTransform bbRT = bottomBar.GetComponent<RectTransform>();
+            bbRT.anchorMin = new Vector2(0f, 0f);
+            bbRT.anchorMax = new Vector2(1f, 0f);
+            bbRT.pivot = new Vector2(0.5f, 0f);
+            bbRT.anchoredPosition = Vector2.zero;
+            bbRT.sizeDelta = new Vector2(0f, 108f);
+
+            // Bottom Right: Settings Button (left of MULAI, matching Concept/Level 1.png)
             GameObject setObj = new GameObject("BtnSettings", typeof(RectTransform));
             setObj.transform.SetParent(panel.transform, false);
             RectTransform setRT = setObj.GetComponent<RectTransform>();
-            setRT.anchorMin = new Vector2(1f, 1f);
-            setRT.anchorMax = new Vector2(1f, 1f);
-            setRT.pivot = new Vector2(1f, 1f);
-            setRT.anchoredPosition = new Vector2(-40f, -30f);
-            setRT.sizeDelta = new Vector2(70f, 70f);
+            setRT.anchorMin = new Vector2(1f, 0f);
+            setRT.anchorMax = new Vector2(1f, 0f);
+            setRT.pivot = new Vector2(1f, 0f);
+            setRT.anchoredPosition = new Vector2(-330f, 16f);
+            setRT.sizeDelta = new Vector2(105f, 105f);
 
             Image setImg = setObj.AddComponent<Image>();
             Sprite setSprite = Resources.Load<Sprite>("FigmaUI/Tombol Settings");
@@ -879,22 +919,22 @@ namespace CARE.Core
                 if (CareAudioManager.Instance != null) CareAudioManager.Instance.PlayItemFoundSFX();
             });
 
-            // Interactive Animal Buttons Container placed on the Map
+            // Interactive Animal Buttons Container placed on the 3 Map Zones
             GameObject animalBtnContainer = new GameObject("AnimalButtonsContainer", typeof(RectTransform));
             animalBtnContainer.transform.SetParent(panel.transform, false);
             RectTransform abcRT = animalBtnContainer.GetComponent<RectTransform>();
             abcRT.anchorMin = new Vector2(0.5f, 0.5f);
             abcRT.anchorMax = new Vector2(0.5f, 0.5f);
             abcRT.pivot = new Vector2(0.5f, 0.5f);
-            abcRT.anchoredPosition = new Vector2(0, 30f);
-            abcRT.sizeDelta = new Vector2(1200f, 300f);
+            abcRT.anchoredPosition = new Vector2(0f, 25f);
+            abcRT.sizeDelta = new Vector2(1800f, 300f);
 
-            // 1. Tombol Harimau Sumatera (Left)
+            // 1. Tombol Harimau Sumatera (Left Zone)
             GameObject harimauObj = new GameObject("BtnHarimau", typeof(RectTransform));
             harimauObj.transform.SetParent(animalBtnContainer.transform, false);
             RectTransform hRT = harimauObj.GetComponent<RectTransform>();
-            hRT.anchoredPosition = new Vector2(-380f, 0f);
-            hRT.sizeDelta = new Vector2(220f, 224f);
+            hRT.anchoredPosition = new Vector2(-695f, 0f);
+            hRT.sizeDelta = new Vector2(226f, 226f);
             harimauBtnImage = harimauObj.AddComponent<Image>();
             harimauBtnImage.sprite = Resources.Load<Sprite>("FigmaUI/Tombol Harimau");
             harimauBtnImage.preserveAspect = true;
@@ -902,70 +942,70 @@ namespace CARE.Core
             harimauBtn.onClick.AddListener(() =>
             {
                 if (CareAudioManager.Instance != null) CareAudioManager.Instance.PlayTransitionSFX();
-                OpenDossierModal(1, "harimau");
+                OpenDossierModal(1, "harimau", false);
             });
 
-            // 2. Tombol Orangutan (Center)
+            // 2. Tombol Orangutan (Center Zone)
             GameObject orangutanObj = new GameObject("BtnOrangutan", typeof(RectTransform));
             orangutanObj.transform.SetParent(animalBtnContainer.transform, false);
             RectTransform oRT = orangutanObj.GetComponent<RectTransform>();
             oRT.anchoredPosition = new Vector2(0f, 0f);
-            oRT.sizeDelta = new Vector2(220f, 224f);
+            oRT.sizeDelta = new Vector2(226f, 226f);
             orangutanBtnImage = orangutanObj.AddComponent<Image>();
-            orangutanBtnImage.sprite = Resources.Load<Sprite>("FigmaUI/Tombol Orangutan");
+            orangutanBtnImage.sprite = Resources.Load<Sprite>("FigmaUI/(LOCKED) Orangutan");
             orangutanBtnImage.preserveAspect = true;
             orangutanBtn = orangutanObj.AddComponent<Button>();
             orangutanBtn.onClick.AddListener(() =>
             {
                 bool isUnlocked = CareSaveManager.Instance != null &&
-                    (CareSaveManager.Instance.CurrentStage >= 2 || CareSaveManager.Instance.Data.unlockedAnimals.Contains("orangutan"));
+                    (CareSaveManager.Instance.IsAnimalUnlocked("orangutan") || CareSaveManager.Instance.IsLevelCompleted(1));
                 if (isUnlocked)
                 {
                     if (CareAudioManager.Instance != null) CareAudioManager.Instance.PlayTransitionSFX();
-                    OpenDossierModal(1, "orangutan");
+                    OpenDossierModal(1, "orangutan", false);
                 }
                 else
                 {
                     if (CareAudioManager.Instance != null) CareAudioManager.Instance.PlayWrongClickSFX();
-                    Debug.Log("[C.A.R.E.] Orangutan belum diselamatkan! Selesaikan Level 1.");
+                    Debug.Log("[C.A.R.E.] Orangutan belum diselamatkan! Selesaikan Stage 1.");
                 }
             });
 
-            // 3. Tombol Gajah Asia (Right)
+            // 3. Tombol Gajah Asia (Right Zone)
             GameObject gajahObj = new GameObject("BtnGajahAsia", typeof(RectTransform));
             gajahObj.transform.SetParent(animalBtnContainer.transform, false);
             RectTransform gRT = gajahObj.GetComponent<RectTransform>();
-            gRT.anchoredPosition = new Vector2(380f, 0f);
-            gRT.sizeDelta = new Vector2(220f, 224f);
+            gRT.anchoredPosition = new Vector2(695f, 0f);
+            gRT.sizeDelta = new Vector2(226f, 226f);
             gajahBtnImage = gajahObj.AddComponent<Image>();
-            gajahBtnImage.sprite = Resources.Load<Sprite>("FigmaUI/Tombol Gajah Asia");
+            gajahBtnImage.sprite = Resources.Load<Sprite>("FigmaUI/(LOCKED) Gajah Asia");
             gajahBtnImage.preserveAspect = true;
             gajahBtn = gajahObj.AddComponent<Button>();
             gajahBtn.onClick.AddListener(() =>
             {
                 bool isUnlocked = CareSaveManager.Instance != null &&
-                    (CareSaveManager.Instance.CurrentStage >= 3 || CareSaveManager.Instance.Data.unlockedAnimals.Contains("gajah_asia"));
+                    (CareSaveManager.Instance.IsAnimalUnlocked("gajah_asia") || CareSaveManager.Instance.IsLevelCompleted(2));
                 if (isUnlocked)
                 {
                     if (CareAudioManager.Instance != null) CareAudioManager.Instance.PlayTransitionSFX();
-                    OpenDossierModal(2, "gajah_asia");
+                    OpenDossierModal(2, "gajah_asia", false);
                 }
                 else
                 {
                     if (CareAudioManager.Instance != null) CareAudioManager.Instance.PlayWrongClickSFX();
-                    Debug.Log("[C.A.R.E.] Gajah Asia belum diselamatkan! Selesaikan Level 2.");
+                    Debug.Log("[C.A.R.E.] Gajah Asia belum diselamatkan! Selesaikan Stage 2.");
                 }
             });
 
-            // Big Start / MULAI Button at bottom center (Tombol Mulai.png)
+            // Bottom Right: MULAI Button (Tombol Mulai.png, matching Concept/Level 1.png)
             GameObject mulaiObj = new GameObject("BtnMulaiLobby", typeof(RectTransform));
             mulaiObj.transform.SetParent(panel.transform, false);
             RectTransform mRT = mulaiObj.GetComponent<RectTransform>();
-            mRT.anchorMin = new Vector2(0.5f, 0f);
-            mRT.anchorMax = new Vector2(0.5f, 0f);
-            mRT.pivot = new Vector2(0.5f, 0f);
-            mRT.anchoredPosition = new Vector2(0f, 40f);
-            mRT.sizeDelta = new Vector2(300f, 145f);
+            mRT.anchorMin = new Vector2(1f, 0f);
+            mRT.anchorMax = new Vector2(1f, 0f);
+            mRT.pivot = new Vector2(1f, 0f);
+            mRT.anchoredPosition = new Vector2(-40f, 14f);
+            mRT.sizeDelta = new Vector2(270f, 118f);
 
             Image mImg = mulaiObj.AddComponent<Image>();
             Sprite mSprite = Resources.Load<Sprite>("FigmaUI/Tombol Mulai");
@@ -986,6 +1026,7 @@ namespace CARE.Core
             return panel;
         }
 
+
         private void BuildAnimalCard(Transform container, float posX, string animalKey, string animalName, string stageTag, out Image cardImg, out Text statusTxt)
         {
             cardImg = null;
@@ -996,8 +1037,10 @@ namespace CARE.Core
         {
             if (lobbyBgImage != null)
             {
-                bool l1Done = CareSaveManager.Instance != null && CareSaveManager.Instance.CurrentStage >= 2;
-                bool l2Done = CareSaveManager.Instance != null && CareSaveManager.Instance.CurrentStage >= 3;
+                bool l1Done = CareSaveManager.Instance != null &&
+                    (CareSaveManager.Instance.IsAnimalUnlocked("orangutan") || CareSaveManager.Instance.IsLevelCompleted(1));
+                bool l2Done = CareSaveManager.Instance != null &&
+                    (CareSaveManager.Instance.IsAnimalUnlocked("gajah_asia") || CareSaveManager.Instance.IsLevelCompleted(2));
 
                 Sprite activeMap = null;
                 if (l2Done) activeMap = Resources.Load<Sprite>("FigmaUI/Map Setelah Lvl 2");
@@ -1139,6 +1182,7 @@ namespace CARE.Core
             return panel;
         }
 
+
         private GameObject BuildFigmaLevelCard(
             Transform container,
             float posX,
@@ -1179,7 +1223,10 @@ namespace CARE.Core
             }
 
             if (CareAudioManager.Instance != null) CareAudioManager.Instance.PlayTransitionSFX();
-            OpenDossierModal(levelNum, animalKey);
+            if (GameFlowManager.Instance != null)
+            {
+                GameFlowManager.Instance.StartStage(levelNum);
+            }
         }
 
         public void UpdateStageMapUI()
@@ -1213,8 +1260,8 @@ namespace CARE.Core
             GameObject cardObj = new GameObject("ModalCard", typeof(RectTransform));
             cardObj.transform.SetParent(modal.transform, false);
             RectTransform cardRT = cardObj.GetComponent<RectTransform>();
-            cardRT.sizeDelta = new Vector2(1100f, 628f);
-            cardRT.anchoredPosition = new Vector2(0f, 20f);
+            cardRT.sizeDelta = new Vector2(1400f, 795f);
+            cardRT.anchoredPosition = new Vector2(0f, 15f);
 
             Image cardImg = cardObj.AddComponent<Image>();
             Sprite boxSprite = Resources.Load<Sprite>("FigmaUI/Box Info");
@@ -1251,15 +1298,15 @@ namespace CARE.Core
             closeBtn.onClick.AddListener(() => CloseDossierModal());
 
             // Header Title: Clean bold white text
-            dossierCommonNameText = CreateUIText("CommonName", cardObj.transform, "Orangutan", 36, Color.white, FontStyle.Bold, new Vector2(0f, 245f), new Vector2(600f, 48f));
+            dossierCommonNameText = CreateUIText("CommonName", cardObj.transform, "Orangutan", 48, Color.white, FontStyle.Bold, new Vector2(0f, 310f), new Vector2(800f, 65f));
             dossierCommonNameText.alignment = TextAnchor.MiddleCenter;
 
             // Left Side: Animal Artwork (Large transparent illustration)
             GameObject previewObj = new GameObject("AnimalPreviewImage", typeof(RectTransform));
             previewObj.transform.SetParent(cardObj.transform, false);
             RectTransform prRT = previewObj.GetComponent<RectTransform>();
-            prRT.sizeDelta = new Vector2(380f, 380f);
-            prRT.anchoredPosition = new Vector2(-285f, -15f);
+            prRT.sizeDelta = new Vector2(480f, 480f);
+            prRT.anchoredPosition = new Vector2(-365f, -20f);
             dossierPreviewImage = previewObj.AddComponent<Image>();
             dossierPreviewImage.preserveAspect = true;
 
@@ -1267,53 +1314,53 @@ namespace CARE.Core
             GameObject rightContainer = new GameObject("RightContentContainer", typeof(RectTransform));
             rightContainer.transform.SetParent(cardObj.transform, false);
             RectTransform rcRT = rightContainer.GetComponent<RectTransform>();
-            rcRT.sizeDelta = new Vector2(530f, 360f);
-            rcRT.anchoredPosition = new Vector2(195f, -5f);
+            rcRT.sizeDelta = new Vector2(720f, 470f);
+            rcRT.anchoredPosition = new Vector2(245f, -5f);
 
             // TAB 0: Description / Narasi View (Figma Frame 1000007224)
             dossierDescViewObj = new GameObject("Tab0_DescView", typeof(RectTransform));
             dossierDescViewObj.transform.SetParent(rightContainer.transform, false);
             RectTransform dvRT = dossierDescViewObj.GetComponent<RectTransform>();
-            dvRT.sizeDelta = new Vector2(530f, 360f);
+            dvRT.sizeDelta = new Vector2(720f, 470f);
             dvRT.anchoredPosition = Vector2.zero;
 
-            dossierDescText = CreateUIText("DescBody", dossierDescViewObj.transform, "", 17, Color.white, FontStyle.Normal, new Vector2(0f, 15f), new Vector2(520f, 300f));
+            dossierDescText = CreateUIText("DescBody", dossierDescViewObj.transform, "", 30, Color.white, FontStyle.Bold, new Vector2(0f, 10f), new Vector2(700f, 440f));
             dossierDescText.alignment = TextAnchor.UpperLeft;
             dossierDescText.lineSpacing = 1.25f;
             dossierDescText.horizontalOverflow = HorizontalWrapMode.Wrap;
-            dossierDescText.verticalOverflow = VerticalWrapMode.Truncate;
+            dossierDescText.verticalOverflow = VerticalWrapMode.Overflow;
 
             // TAB 1: Taxonomy / Habitat Grid View (Figma Frame 1000007225)
             dossierTaxoViewObj = new GameObject("Tab1_TaxoView", typeof(RectTransform));
             dossierTaxoViewObj.transform.SetParent(rightContainer.transform, false);
             RectTransform tvRT = dossierTaxoViewObj.GetComponent<RectTransform>();
-            tvRT.sizeDelta = new Vector2(530f, 360f);
+            tvRT.sizeDelta = new Vector2(720f, 470f);
             tvRT.anchoredPosition = Vector2.zero;
 
             // Row 1 Left: Taksonomi (Taksonomi.png paw icon)
             BuildDossierInfoBlock(dossierTaxoViewObj.transform, "TaksonomiBlock",
                 "FigmaUI/Taksonomi", "Taksonomi",
-                new Vector2(-130f, 85f), new Vector2(240f, 140f),
+                new Vector2(-175f, 115f), new Vector2(340f, 195f),
                 out dossierTaxoDetailsText);
 
             // Row 1 Right: Makanan (Makanan.png food icon)
             BuildDossierInfoBlock(dossierTaxoViewObj.transform, "MakananBlock",
                 "FigmaUI/Makanan", "Makanan",
-                new Vector2(130f, 85f), new Vector2(240f, 140f),
+                new Vector2(175f, 115f), new Vector2(340f, 195f),
                 out dossierMakananDetailsText);
 
             // Row 2: Habitat (Habitat.png tree icon)
             BuildDossierInfoBlock(dossierTaxoViewObj.transform, "HabitatBlock",
                 "FigmaUI/Habitat", "Habitat",
-                new Vector2(0f, -65f), new Vector2(500f, 130f),
+                new Vector2(0f, -95f), new Vector2(690f, 180f),
                 out dossierHabitatDetailsText);
 
             // Bottom-Right Toggle Icons inside Box Info (Info.png and Grid.png)
             GameObject togglesObj = new GameObject("DossierToggles", typeof(RectTransform));
             togglesObj.transform.SetParent(cardObj.transform, false);
             RectTransform tgRT = togglesObj.GetComponent<RectTransform>();
-            tgRT.anchoredPosition = new Vector2(415f, -240f);
-            tgRT.sizeDelta = new Vector2(100f, 40f);
+            tgRT.anchoredPosition = new Vector2(245f, -300f);
+            tgRT.sizeDelta = new Vector2(140f, 52f);
 
             // Button 1: Info / Document Toggle
             GameObject btnInfoObj = new GameObject("BtnTabInfo", typeof(RectTransform));
@@ -1368,6 +1415,11 @@ namespace CARE.Core
             bRT.anchoredPosition = pos;
             bRT.sizeDelta = size;
 
+            // Subtle dark-blue card backing (Unlocked-button2-Animal-Harimau.png)
+            Image cardBg = blockObj.AddComponent<Image>();
+            cardBg.color = new Color(0.02f, 0.14f, 0.34f, 0.65f);
+            cardBg.raycastTarget = false;
+
             // Icon top-left
             GameObject iconObj = new GameObject("Icon", typeof(RectTransform));
             iconObj.transform.SetParent(blockObj.transform, false);
@@ -1400,7 +1452,7 @@ namespace CARE.Core
             Text tText = titleObj.AddComponent<Text>();
             tText.text = title;
             tText.font = gameFont;
-            tText.fontSize = 17;
+            tText.fontSize = 34;
             tText.fontStyle = FontStyle.Bold;
             tText.color = Color.white;
             tText.alignment = TextAnchor.MiddleLeft;
@@ -1411,13 +1463,14 @@ namespace CARE.Core
             RectTransform bodyRT = bodyObj.GetComponent<RectTransform>();
             bodyRT.anchorMin = new Vector2(0f, 0f);
             bodyRT.anchorMax = new Vector2(1f, 1f);
-            bodyRT.offsetMin = new Vector2(44f, 0f);
-            bodyRT.offsetMax = new Vector2(0f, -32f);
+            bodyRT.offsetMin = new Vector2(48f, 10f);
+            bodyRT.offsetMax = new Vector2(-10f, -42f);
 
             detailsText = bodyObj.AddComponent<Text>();
             detailsText.text = "";
             detailsText.font = gameFont;
-            detailsText.fontSize = 13;
+            detailsText.fontSize = 25;
+            detailsText.fontStyle = FontStyle.Bold;
             detailsText.color = Color.white;
             detailsText.alignment = TextAnchor.UpperLeft;
             detailsText.lineSpacing = 1.2f;
@@ -1425,9 +1478,11 @@ namespace CARE.Core
             detailsText.verticalOverflow = VerticalWrapMode.Truncate;
         }
 
-        public void OpenDossierModal(int stageNum, string animalKey)
+        public void OpenDossierModal(int stageNum, string animalKey, bool showStartButton = true)
         {
             dossierSelectedLevel = stageNum;
+            if (dossierStartBtn != null)
+                dossierStartBtn.gameObject.SetActive(showStartButton);
             dossierSelectedAnimal = animalKey;
             dossierSelectedTab = 0;
 
@@ -1587,44 +1642,31 @@ namespace CARE.Core
             if (forestBg != null) { bgImg.sprite = forestBg; bgImg.color = new Color(0.35f, 0.38f, 0.35f, 1f); }
 
             // 1. Top Area (Location Title & Boss HP Bar)
-            Text titleText = CreateUIText("LocationTitle", panel.transform, "⚔️ AREA INVESTIGASI: TEPI HUTAN", 20, new Color(0.95f, 0.85f, 0.3f), FontStyle.Bold, new Vector2(30, -25), new Vector2(460, 40));
+            Text titleText = CreateUIText("LocationTitle", panel.transform, "âš”ï¸ AREA INVESTIGASI: TEPI HUTAN", 20, new Color(0.95f, 0.85f, 0.3f), FontStyle.Bold, new Vector2(30, -25), new Vector2(460, 40));
             RectTransform ttRT = titleText.GetComponent<RectTransform>();
             ttRT.anchorMin = new Vector2(0f, 1f);
             ttRT.anchorMax = new Vector2(0f, 1f);
             ttRT.pivot = new Vector2(0f, 1f);
             titleText.alignment = TextAnchor.MiddleLeft;
 
-            // Pause Button (Tombol Settings / Jeda) at top right corner
+            // Pause Button (area klik transparan tepat di atas ikon || pada background)
             GameObject pauseBtnObj = new GameObject("BtnPauseCombat", typeof(RectTransform));
             pauseBtnObj.transform.SetParent(panel.transform, false);
             RectTransform pbtnRT = pauseBtnObj.GetComponent<RectTransform>();
             pbtnRT.anchorMin = new Vector2(1f, 1f);
             pbtnRT.anchorMax = new Vector2(1f, 1f);
             pbtnRT.pivot = new Vector2(1f, 1f);
-            pbtnRT.anchoredPosition = new Vector2(-20f, -15f);
-            pbtnRT.sizeDelta = new Vector2(160f, 48f);
+            pbtnRT.anchoredPosition = new Vector2(-10f, -10f);
+            pbtnRT.sizeDelta = new Vector2(180f, 80f);
 
             Image pauseBtnImg = pauseBtnObj.AddComponent<Image>();
-            Sprite settingsSprite = Resources.Load<Sprite>("FigmaUI/Tombol Settings");
-            if (settingsSprite != null)
-            {
-                pauseBtnImg.sprite = settingsSprite;
-                pauseBtnImg.preserveAspect = true;
-            }
-            else
-            {
-                pauseBtnImg.color = new Color(0.12f, 0.28f, 0.44f, 0.95f);
-            }
+            pauseBtnImg.color = Color.clear;
+            pauseBtnImg.raycastTarget = true;
             Button pauseButton = pauseBtnObj.AddComponent<Button>();
             pauseButton.onClick.AddListener(() =>
             {
                 if (Match3CombatManager.Instance != null) Match3CombatManager.Instance.TogglePause();
             });
-
-            if (settingsSprite == null)
-            {
-                CreateUIText("PauseBtnText", pauseBtnObj.transform, "⏸️ JEDA", 18, Color.white, FontStyle.Bold, Vector2.zero, new Vector2(150f, 40f));
-            }
 
             // Enemy Name Tag (Top Center)
             Text enemyNameText = CreateUIText("EnemyName", panel.transform, "DOCTOR SAWIT MAN", 18, new Color(0.95f, 0.85f, 0.3f), FontStyle.Bold, new Vector2(0, -15), new Vector2(700, 30));
@@ -1691,9 +1733,9 @@ namespace CARE.Core
             hhRT.pivot = new Vector2(0.5f, 1f);
             hhRT.anchoredPosition = new Vector2(0, -8);
             hhRT.sizeDelta = new Vector2(255, 38);
-            CreateUIText("HudTitle", hudHeader.transform, "📊 STATUS MISI", 17, new Color(1f, 0.88f, 0.25f), FontStyle.Bold, Vector2.zero, new Vector2(250, 32));
+            CreateUIText("HudTitle", hudHeader.transform, "ðŸ“Š STATUS MISI", 17, new Color(1f, 0.88f, 0.25f), FontStyle.Bold, Vector2.zero, new Vector2(250, 32));
 
-            // Stat 1: ⏱️ TIMER COUNTDOWN
+            // Stat 1: â±ï¸ TIMER COUNTDOWN
             GameObject timerBox = CreateUIBox("TimerBox", rightHud.transform, new Color(0.07f, 0.14f, 0.11f, 0.95f));
             RectTransform tboxRT = timerBox.GetComponent<RectTransform>();
             tboxRT.anchorMin = new Vector2(0.5f, 1f);
@@ -1701,10 +1743,10 @@ namespace CARE.Core
             tboxRT.pivot = new Vector2(0.5f, 1f);
             tboxRT.anchoredPosition = new Vector2(0, -56);
             tboxRT.sizeDelta = new Vector2(255, 68);
-            CreateUIText("TimerLbl", timerBox.transform, "⏱️ SISA WAKTU", 13, new Color(0.6f, 0.85f, 0.8f), FontStyle.Bold, new Vector2(0, 15), new Vector2(240, 22));
+            CreateUIText("TimerLbl", timerBox.transform, "â±ï¸ SISA WAKTU", 13, new Color(0.6f, 0.85f, 0.8f), FontStyle.Bold, new Vector2(0, 15), new Vector2(240, 22));
             Text timerText = CreateUIText("TimerText", timerBox.transform, "00:30", 26, new Color(0.4f, 0.95f, 0.95f), FontStyle.Bold, new Vector2(0, -11), new Vector2(240, 32));
 
-            // Stat 2: 🎯 TURNS COUNTER
+            // Stat 2: ðŸŽ¯ TURNS COUNTER
             GameObject turnsBox = CreateUIBox("TurnsBox", rightHud.transform, new Color(0.07f, 0.14f, 0.11f, 0.95f));
             RectTransform turnRT = turnsBox.GetComponent<RectTransform>();
             turnRT.anchorMin = new Vector2(0.5f, 1f);
@@ -1712,10 +1754,10 @@ namespace CARE.Core
             turnRT.pivot = new Vector2(0.5f, 1f);
             turnRT.anchoredPosition = new Vector2(0, -132);
             turnRT.sizeDelta = new Vector2(255, 68);
-            CreateUIText("TurnsLbl", turnsBox.transform, "🎯 SISA LANGKAH", 13, new Color(0.85f, 0.85f, 0.85f), FontStyle.Bold, new Vector2(0, 15), new Vector2(240, 22));
+            CreateUIText("TurnsLbl", turnsBox.transform, "ðŸŽ¯ SISA LANGKAH", 13, new Color(0.85f, 0.85f, 0.85f), FontStyle.Bold, new Vector2(0, 15), new Vector2(240, 22));
             Text turnsText = CreateUIText("TurnsText", turnsBox.transform, "24 / 24", 24, Color.white, FontStyle.Bold, new Vector2(0, -11), new Vector2(240, 30));
 
-            // Stat 3: 💥 TOTAL DAMAGE ACCUMULATED
+            // Stat 3: ðŸ’¥ TOTAL DAMAGE ACCUMULATED
             GameObject dmgBox = CreateUIBox("DmgBox", rightHud.transform, new Color(0.18f, 0.08f, 0.08f, 0.95f));
             RectTransform dmgRT = dmgBox.GetComponent<RectTransform>();
             dmgRT.anchorMin = new Vector2(0.5f, 1f);
@@ -1723,10 +1765,10 @@ namespace CARE.Core
             dmgRT.pivot = new Vector2(0.5f, 1f);
             dmgRT.anchoredPosition = new Vector2(0, -208);
             dmgRT.sizeDelta = new Vector2(255, 68);
-            CreateUIText("DmgLbl", dmgBox.transform, "💥 TOTAL DAMAGE", 13, new Color(1f, 0.65f, 0.65f), FontStyle.Bold, new Vector2(0, 15), new Vector2(240, 22));
+            CreateUIText("DmgLbl", dmgBox.transform, "ðŸ’¥ TOTAL DAMAGE", 13, new Color(1f, 0.65f, 0.65f), FontStyle.Bold, new Vector2(0, 15), new Vector2(240, 22));
             Text totalDmgText = CreateUIText("TotalDmgText", dmgBox.transform, "0 DMG", 24, new Color(1f, 0.38f, 0.38f), FontStyle.Bold, new Vector2(0, -11), new Vector2(240, 30));
 
-            // Stat 4: ⚡ PATROL SPEED
+            // Stat 4: âš¡ PATROL SPEED
             GameObject speedBox = CreateUIBox("SpeedBox", rightHud.transform, new Color(0.16f, 0.13f, 0.05f, 0.95f));
             RectTransform speedRT = speedBox.GetComponent<RectTransform>();
             speedRT.anchorMin = new Vector2(0.5f, 1f);
@@ -1734,10 +1776,10 @@ namespace CARE.Core
             speedRT.pivot = new Vector2(0.5f, 1f);
             speedRT.anchoredPosition = new Vector2(0, -284);
             speedRT.sizeDelta = new Vector2(255, 68);
-            CreateUIText("SpeedLbl", speedBox.transform, "⚡ PATROL SPEED", 13, new Color(1f, 0.88f, 0.5f), FontStyle.Bold, new Vector2(0, 15), new Vector2(240, 22));
+            CreateUIText("SpeedLbl", speedBox.transform, "âš¡ PATROL SPEED", 13, new Color(1f, 0.88f, 0.5f), FontStyle.Bold, new Vector2(0, 15), new Vector2(240, 22));
             Text patrolSpeedText = CreateUIText("PatrolSpeedText", speedBox.transform, "220 px/s", 22, new Color(1f, 0.82f, 0.2f), FontStyle.Bold, new Vector2(0, -11), new Vector2(240, 30));
 
-            // Stat 5: 🌟 EXP GAINED
+            // Stat 5: ðŸŒŸ EXP GAINED
             GameObject expBox = CreateUIBox("ExpBox", rightHud.transform, new Color(0.07f, 0.15f, 0.09f, 0.95f));
             RectTransform expRT = expBox.GetComponent<RectTransform>();
             expRT.anchorMin = new Vector2(0.5f, 1f);
@@ -1745,11 +1787,11 @@ namespace CARE.Core
             expRT.pivot = new Vector2(0.5f, 1f);
             expRT.anchoredPosition = new Vector2(0, -360);
             expRT.sizeDelta = new Vector2(255, 68);
-            CreateUIText("ExpLbl", expBox.transform, "🌟 EXP TERKUMPUL", 13, new Color(0.65f, 1f, 0.65f), FontStyle.Bold, new Vector2(0, 15), new Vector2(240, 22));
+            CreateUIText("ExpLbl", expBox.transform, "ðŸŒŸ EXP TERKUMPUL", 13, new Color(0.65f, 1f, 0.65f), FontStyle.Bold, new Vector2(0, 15), new Vector2(240, 22));
             Text scoreText = CreateUIText("ScoreText", expBox.transform, "+0 EXP", 22, new Color(0.4f, 1f, 0.45f), FontStyle.Bold, new Vector2(0, -11), new Vector2(240, 30));
 
             // Exit Mission Button at the bottom of the Right Sidebar
-            Button exitMissionBtn = CreateUIButton("BtnExitMission", rightHud.transform, "⬅️ KELUAR MISI", new Vector2(0, -450), new Vector2(255, 44), new Color(0.48f, 0.2f, 0.2f), () =>
+            Button exitMissionBtn = CreateUIButton("BtnExitMission", rightHud.transform, "â¬…ï¸ KELUAR MISI", new Vector2(0, -450), new Vector2(255, 44), new Color(0.48f, 0.2f, 0.2f), () =>
             {
                 if (GameFlowManager.Instance != null) GameFlowManager.Instance.OpenStageMap();
             });
@@ -1758,7 +1800,7 @@ namespace CARE.Core
             exitRT.anchorMax = new Vector2(0.5f, 1f);
             exitRT.pivot = new Vector2(0.5f, 1f);
 
-            Text comboText = CreateUIText("ComboBanner", panel.transform, "⚡ COMBO x2!", 32, new Color(1f, 0.92f, 0.2f), FontStyle.Bold, new Vector2(0, 480), new Vector2(500, 50));
+            Text comboText = CreateUIText("ComboBanner", panel.transform, "âš¡ COMBO x2!", 32, new Color(1f, 0.92f, 0.2f), FontStyle.Bold, new Vector2(0, 480), new Vector2(500, 50));
             comboText.gameObject.SetActive(false);
 
             // 3. Enemy Character Sprite (Moving Boss with Hitbox)
@@ -1830,9 +1872,9 @@ namespace CARE.Core
             winCardRT.sizeDelta = new Vector2(760, 520);
             winCardRT.anchoredPosition = Vector2.zero;
 
-            CreateUIText("WinTitle", winCard.transform, "🎯 TARGET BERHASIL DIKALAHKAN!", 32, new Color(0.95f, 0.85f, 0.3f), FontStyle.Bold, new Vector2(0, 190), new Vector2(700, 50));
+            CreateUIText("WinTitle", winCard.transform, "ðŸŽ¯ TARGET BERHASIL DIKALAHKAN!", 32, new Color(0.95f, 0.85f, 0.3f), FontStyle.Bold, new Vector2(0, 190), new Vector2(700, 50));
             Text winStatsText = CreateUIText("WinStats", winCard.transform, "Hasil kombinasimu berhasil memukul mundur lawan!", 20, Color.white, FontStyle.Normal, new Vector2(0, 10), new Vector2(660, 220));
-            Button winContinueBtn = CreateUIButton("BtnWinContinue", winCard.transform, "LANJUTKAN MISI ▶", new Vector2(0, -180), new Vector2(360, 65), new Color(0.18f, 0.65f, 0.32f), null);
+            Button winContinueBtn = CreateUIButton("BtnWinContinue", winCard.transform, "LANJUTKAN MISI â–¶", new Vector2(0, -180), new Vector2(360, 65), new Color(0.18f, 0.65f, 0.32f), null);
             winModal.SetActive(false);
 
             // 6. Defeat Modal
@@ -1842,32 +1884,28 @@ namespace CARE.Core
             loseCardRT.sizeDelta = new Vector2(760, 480);
             loseCardRT.anchoredPosition = Vector2.zero;
 
-            Text loseTitleText = CreateUIText("LoseTitle", loseCard.transform, "⚠️ LANGKAH HABIS!", 34, new Color(0.95f, 0.3f, 0.3f), FontStyle.Bold, new Vector2(0, 160), new Vector2(700, 50));
+            Text loseTitleText = CreateUIText("LoseTitle", loseCard.transform, "âš ï¸ LANGKAH HABIS!", 34, new Color(0.95f, 0.3f, 0.3f), FontStyle.Bold, new Vector2(0, 160), new Vector2(700, 50));
             Text loseDescText = CreateUIText("LoseDesc", loseCard.transform, "Doctor Sawit Man belum berhasil dipukul mundur.\nAtur kombinasi puzzle dan strategi yang lebih efektif untuk menumbangkannya!", 20, Color.white, FontStyle.Normal, new Vector2(0, 40), new Vector2(660, 120));
-            Button loseRetryBtn = CreateUIButton("BtnLoseRetry", loseCard.transform, "🔄 COBA LAGI", new Vector2(-160, -140), new Vector2(280, 60), new Color(0.72f, 0.22f, 0.22f), null);
-            Button loseExitBtn = CreateUIButton("BtnLoseExit", loseCard.transform, "🗺️ PETA MISI", new Vector2(160, -140), new Vector2(260, 60), new Color(0.3f, 0.35f, 0.4f), null);
+            Button loseRetryBtn = CreateUIButton("BtnLoseRetry", loseCard.transform, "ðŸ”„ COBA LAGI", new Vector2(-160, -140), new Vector2(280, 60), new Color(0.72f, 0.22f, 0.22f), null);
+            Button loseExitBtn = CreateUIButton("BtnLoseExit", loseCard.transform, "ðŸ—ºï¸ PETA MISI", new Vector2(160, -140), new Vector2(260, 60), new Color(0.3f, 0.35f, 0.4f), null);
             loseModal.SetActive(false);
 
-            // 7. Pause Modal
-            GameObject pauseModal = CreateFullScreenPanel("PauseModal", panel.transform, new Color(0f, 0f, 0f, 0.85f));
-            GameObject pauseCard = CreateUIBox("PauseCard", pauseModal.transform, new Color(0.06f, 0.16f, 0.28f, 0.98f));
-            RectTransform pauseCardRT = pauseCard.GetComponent<RectTransform>();
-            pauseCardRT.sizeDelta = new Vector2(720f, 560f);
-            pauseCardRT.anchoredPosition = Vector2.zero;
+            // 7. Pause Modal (Concept/Pause.png: tanpa background card, hanya overlay gelap + PAUSE + 3 tombol)
+            GameObject pauseModal = CreateFullScreenPanel("PauseModal", panel.transform, new Color(0f, 0f, 0f, 0.72f));
 
-            Image pcImg = pauseCard.GetComponent<Image>();
-            Sprite pBoxSp = Resources.Load<Sprite>("FigmaUI/Box Info") ?? Resources.Load<Sprite>("FigmaUI/Box");
-            if (pBoxSp != null) { pcImg.sprite = pBoxSp; pcImg.preserveAspect = true; }
+            Text pauseTitle = CreateUIText("PauseTitle", pauseModal.transform, "PAUSE", 68, Color.white, FontStyle.Bold, new Vector2(0f, 220f), new Vector2(500f, 95f));
+            Outline ptOutline = pauseTitle.gameObject.AddComponent<Outline>();
+            ptOutline.effectColor = Color.black;
+            ptOutline.effectDistance = new Vector2(3f, -3f);
 
-            CreateUIText("PauseTitle", pauseCard.transform, "⏸️ PERMAINAN DIJEDA", 32, new Color(1f, 0.88f, 0.3f), FontStyle.Bold, new Vector2(0f, 210f), new Vector2(660f, 50f));
-            CreateUIText("PauseDesc", pauseCard.transform, "Atur strategimu atau istirahat sejenak sebelum memukul mundur Dr. Sawit Man!", 18, new Color(0.85f, 0.92f, 1f), FontStyle.Normal, new Vector2(0f, 150f), new Vector2(620f, 44f));
+            // 1. Pengaturan (Left - Blue)
+            Button btnMute = CreatePauseConceptButton(pauseModal.transform, "BtnPauseMute", "SFX", "Pengaturan", new Vector2(-320f, -20f), new Color(0.08f, 0.42f, 0.82f, 1f), out Text muteTxt);
 
-            Button btnResume = CreateUIButton("BtnPauseResume", pauseCard.transform, "▶ LANJUTKAN BERMAIN", new Vector2(0f, 80f), new Vector2(440f, 55f), new Color(0.18f, 0.65f, 0.32f), null);
-            Button btnMute = CreateUIButton("BtnPauseMute", pauseCard.transform, "🔊 SUARA: NYALA (ON)", new Vector2(0f, 15f), new Vector2(440f, 55f), new Color(0.12f, 0.42f, 0.68f), null);
-            Text muteTxt = btnMute.GetComponentInChildren<Text>();
-            Button btnRestart = CreateUIButton("BtnPauseRestart", pauseCard.transform, "🔄 ULANGI LEVEL", new Vector2(0f, -50f), new Vector2(440f, 55f), new Color(0.85f, 0.52f, 0.12f), null);
-            Button btnStageMap = CreateUIButton("BtnPauseStageMap", pauseCard.transform, "🗺️ PETA TAHAPAN / PILIH LEVEL", new Vector2(0f, -115f), new Vector2(440f, 55f), new Color(0.24f, 0.32f, 0.42f), null);
-            Button btnResetProgress = CreateUIButton("BtnPauseResetSave", pauseCard.transform, "⚠️ RESET PROGRES (KUNCI ULANG STAGE 2 & 3)", new Vector2(0f, -185f), new Vector2(440f, 50f), new Color(0.65f, 0.18f, 0.18f), null);
+            // 2. Lanjutkan (Center - Blue)
+            Button btnResume = CreatePauseConceptButton(pauseModal.transform, "BtnPauseResume", ">", "Lanjutkan", new Vector2(0f, -20f), new Color(0.08f, 0.42f, 0.82f, 1f), out _);
+
+            // 3. Menyerah (Right - Red)
+            Button btnStageMap = CreatePauseConceptButton(pauseModal.transform, "BtnPauseStageMap", "X", "Menyerah", new Vector2(320f, -20f), new Color(0.85f, 0.22f, 0.22f, 1f), out _);
 
             pauseModal.SetActive(false);
 
@@ -1904,17 +1942,18 @@ namespace CARE.Core
                 Match3CombatManager.Instance.SetupPauseUI(
                     pauseModal,
                     btnResume,
-                    btnRestart,
+                    null,
                     btnStageMap,
                     btnMute,
                     muteTxt,
-                    btnResetProgress
+                    null
                 );
             }
 
             panel.SetActive(false);
             return panel;
         }
+
 
         private GameObject BuildBossPanel(Transform parent)
         {
@@ -1945,12 +1984,12 @@ namespace CARE.Core
 
             bossQuoteText = CreateUIText("BossQuote", cardObj.transform, "\"Hutan ini hanya lahan kosong! Industri kami adalah masa depan kemajuan!\"", 24, Color.white, FontStyle.Italic, new Vector2(0, 40), new Vector2(1100, 80));
 
-            bossEvidenceBtn1 = CreateUIButton("BtnEvidence1", cardObj.transform, "⚖️ Sodorkan Sampel Tanah & Drum Forensik!", new Vector2(-280, -45), new Vector2(520, 65), new Color(0.75f, 0.22f, 0.22f), () =>
+            bossEvidenceBtn1 = CreateUIButton("BtnEvidence1", cardObj.transform, "âš–ï¸ Sodorkan Sampel Tanah & Drum Forensik!", new Vector2(-280, -45), new Vector2(520, 65), new Color(0.75f, 0.22f, 0.22f), () =>
             {
                 if (GameFlowManager.Instance != null) GameFlowManager.Instance.SubmitBossEvidence(1);
             });
 
-            bossEvidenceBtn2 = CreateUIButton("BtnEvidence2", cardObj.transform, "📜 Paparkan Data Kepunahan Satwa & Karbon!", new Vector2(280, -45), new Vector2(520, 65), new Color(0.18f, 0.45f, 0.65f), () =>
+            bossEvidenceBtn2 = CreateUIButton("BtnEvidence2", cardObj.transform, "ðŸ“œ Paparkan Data Kepunahan Satwa & Karbon!", new Vector2(280, -45), new Vector2(520, 65), new Color(0.18f, 0.45f, 0.65f), () =>
             {
                 if (GameFlowManager.Instance != null) GameFlowManager.Instance.SubmitBossEvidence(2);
             });
@@ -1958,6 +1997,7 @@ namespace CARE.Core
             panel.SetActive(false);
             return panel;
         }
+
 
         public void SetupBossFight(int stage)
         {
@@ -2011,15 +2051,15 @@ namespace CARE.Core
             {
                 if (stage == 1)
                 {
-                    bossQuoteText.text = "💥 DOCTOR SAWIT MAN TERPOJOK!\n\"Kalian belum memahami seluruh ceritanya... Tapi bukti ini tidak bisa kusangkal!\"";
+                    bossQuoteText.text = "ðŸ’¥ DOCTOR SAWIT MAN TERPOJOK!\n\"Kalian belum memahami seluruh ceritanya... Tapi bukti ini tidak bisa kusangkal!\"";
                 }
                 else if (stage == 2)
                 {
-                    bossQuoteText.text = "💥 BUKTI PERUSAKAN HAKIKI DIBONGKAR!\n\"Kalian semakin dekat... Aku harus mundur untuk saat ini!\"";
+                    bossQuoteText.text = "ðŸ’¥ BUKTI PERUSAKAN HAKIKI DIBONGKAR!\n\"Kalian semakin dekat... Aku harus mundur untuk saat ini!\"";
                 }
                 else
                 {
-                    bossQuoteText.text = "🏆 DOCTOR SAWIT MAN MENYERAH!\n\"Aku mengakui tindakanku telah menyebabkan kehancuran... Aku bersedia bertanggung jawab.\"";
+                    bossQuoteText.text = "ðŸ† DOCTOR SAWIT MAN MENYERAH!\n\"Aku mengakui tindakanku telah menyebabkan kehancuran... Aku bersedia bertanggung jawab.\"";
                 }
             }
 
@@ -2053,13 +2093,13 @@ namespace CARE.Core
             string certText = "Diberikan kepada Penjelajah Konservasi atas dedikasi dan keberanian dalam memadamkan kebakaran, mengungkap perusakan ilegal oleh Doctor Sawit Man, serta merehabilitasi Rusa Timor, Orangutan, dan Gajah Asia kembali ke habitat aslinya.";
             CreateUIText("CertBody", certObj.transform, certText, 22, Color.white, FontStyle.Normal, new Vector2(0, 10), new Vector2(900, 160));
 
-            CreateUIButton("BtnEndingLobby", panel.transform, "🐾 KEMBALI KE LOBBY RESTORASI", new Vector2(-240, -320), new Vector2(420, 70), new Color(0.18f, 0.65f, 0.32f), () =>
+            CreateUIButton("BtnEndingLobby", panel.transform, "ðŸ¾ KEMBALI KE LOBBY RESTORASI", new Vector2(-240, -320), new Vector2(420, 70), new Color(0.18f, 0.65f, 0.32f), () =>
             {
                 UpdateLobbyUI();
                 if (GameFlowManager.Instance != null) GameFlowManager.Instance.ShowLobbyRestorasi();
             });
 
-            CreateUIButton("BtnEndingTitle", panel.transform, "🏠 MENU UTAMA", new Vector2(240, -320), new Vector2(360, 70), new Color(0.25f, 0.35f, 0.45f), () =>
+            CreateUIButton("BtnEndingTitle", panel.transform, "ðŸ  MENU UTAMA", new Vector2(240, -320), new Vector2(360, 70), new Color(0.25f, 0.35f, 0.45f), () =>
             {
                 if (GameFlowManager.Instance != null) GameFlowManager.Instance.ShowTitleScreen();
             });
@@ -2067,6 +2107,7 @@ namespace CARE.Core
             panel.SetActive(false);
             return panel;
         }
+
 
         private GameObject BuildEncyclopediaModal(Transform parent)
         {
@@ -2083,7 +2124,7 @@ namespace CARE.Core
             Text scientificNameText = CreateUIText("ScientificName", cardObj.transform, "Scientific Name", 24, new Color(0.7f, 0.9f, 0.7f), FontStyle.Italic, new Vector2(-200, 270), new Vector2(700, 40));
 
             // Close button (X)
-            Button closeBtn = CreateUIButton("BtnClose", cardObj.transform, "✕ TUTUP", new Vector2(480, 320), new Vector2(160, 50), new Color(0.6f, 0.2f, 0.2f), null);
+            Button closeBtn = CreateUIButton("BtnClose", cardObj.transform, "âœ• TUTUP", new Vector2(480, 320), new Vector2(160, 50), new Color(0.6f, 0.2f, 0.2f), null);
 
             // Left Image Preview
             GameObject previewObj = new GameObject("AnimalPreviewImage");
@@ -2096,15 +2137,15 @@ namespace CARE.Core
 
             // Locked Overlay (on image)
             GameObject lockedObj = CreateFullScreenPanel("LockedOverlay", previewObj.transform, new Color(0f, 0f, 0f, 0.7f));
-            CreateUIText("LockText", lockedObj.transform, "🔒\nBELUM DISELEMATKAN", 26, new Color(0.95f, 0.4f, 0.4f), FontStyle.Bold, Vector2.zero, new Vector2(300, 100));
+            CreateUIText("LockText", lockedObj.transform, "ðŸ”’\nBELUM DISELEMATKAN", 26, new Color(0.95f, 0.4f, 0.4f), FontStyle.Bold, Vector2.zero, new Vector2(300, 100));
 
             // Quote Text
             Text quoteText = CreateUIText("OpeningQuote", cardObj.transform, "\"Penjaga rimba...\"", 22, new Color(0.85f, 0.95f, 0.85f), FontStyle.Italic, new Vector2(160, 160), new Vector2(640, 60));
 
             // 3 Tabs
-            Button tabTax = CreateUIButton("TabTaxonomy", cardObj.transform, "🏷️ Taksonomi", new Vector2(-40, 80), new Vector2(200, 45), new Color(0.2f, 0.45f, 0.35f), null);
-            Button tabHab = CreateUIButton("TabHabitat", cardObj.transform, "🌲 Habitat", new Vector2(170, 80), new Vector2(200, 45), new Color(0.2f, 0.45f, 0.35f), null);
-            Button tabDiet = CreateUIButton("TabDiet", cardObj.transform, "🌿 Pakan", new Vector2(380, 80), new Vector2(200, 45), new Color(0.2f, 0.45f, 0.35f), null);
+            Button tabTax = CreateUIButton("TabTaxonomy", cardObj.transform, "ðŸ·ï¸ Taksonomi", new Vector2(-40, 80), new Vector2(200, 45), new Color(0.2f, 0.45f, 0.35f), null);
+            Button tabHab = CreateUIButton("TabHabitat", cardObj.transform, "ðŸŒ² Habitat", new Vector2(170, 80), new Vector2(200, 45), new Color(0.2f, 0.45f, 0.35f), null);
+            Button tabDiet = CreateUIButton("TabDiet", cardObj.transform, "ðŸŒ¿ Pakan", new Vector2(380, 80), new Vector2(200, 45), new Color(0.2f, 0.45f, 0.35f), null);
 
             // Content Body Box
             GameObject contentBox = CreateUIBox("ContentBox", cardObj.transform, new Color(0.06f, 0.1f, 0.08f, 0.95f));

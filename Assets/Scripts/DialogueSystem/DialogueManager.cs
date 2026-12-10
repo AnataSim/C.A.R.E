@@ -342,7 +342,12 @@ namespace CARE.UI
                 {
                     bgKey = System.IO.Path.ChangeExtension(bgKey, null);
                 }
-                Sprite bgSprite = Resources.Load<Sprite>(bgKey);
+                Sprite bgSprite = null;
+                if (bgKey.Contains("BackgroundOpening") || bgKey.Contains("Background Opening"))
+                {
+                    bgSprite = Resources.Load<Sprite>("FigmaUI/Concept/background-story");
+                }
+                if (bgSprite == null) bgSprite = Resources.Load<Sprite>(bgKey);
                 if (bgSprite != null)
                 {
                     if (backgroundImage == null && dialoguePanel != null)
@@ -406,14 +411,16 @@ namespace CARE.UI
                 }
                 else
                 {
-                    if (cardBorderImage != null) cardBorderImage.color = new Color(0.88f, 0.48f, 0.48f, 1f); // soft reddish border
-                    if (cardFillImage != null) cardFillImage.color = Color.white; // pure white card
+                    if (cardBorderImage != null)
+                        cardBorderImage.color = (cardBorderImage.sprite != null) ? Color.white : new Color(0.88f, 0.48f, 0.48f, 1f);
+                    if (cardFillImage != null)
+                        cardFillImage.color = (cardBorderImage != null && cardBorderImage.sprite != null) ? Color.clear : Color.white;
 
                     if (dialogueBodyText != null)
                     {
-                        dialogueBodyText.color = new Color(0.24f, 0.09f, 0.08f, 1f); // #3E1814 dark maroon
+                        dialogueBodyText.color = new Color(0.36f, 0.04f, 0.04f, 1f); // #5C0A0A dark maroon
                         dialogueBodyText.alignment = TextAnchor.MiddleLeft;
-                        dialogueBodyText.fontSize = 32;
+                        dialogueBodyText.fontSize = 34;
                     }
 
                     if (line.cardPosition == "top")

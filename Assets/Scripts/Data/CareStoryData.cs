@@ -118,49 +118,49 @@ namespace CARE.Story
         // ----------------- BOSS DIALOGUES (STAGE 1-3) -----------------
         public static List<DialogueLine> BossStage1_Intro = new List<DialogueLine>()
         {
-            new DialogueLine("NARATOR", "Setelah mengumpulkan petunjuk dari dua lokasi, penjelajah menemukan seseorang yang tampaknya mengetahui lebih banyak tentang perubahan kawasan ini.", "none", "", "Environtment/scene_sawit_man"),
-            new DialogueLine("DOCTOR SAWIT MAN", "Kalian sudah mengumpulkan cukup banyak catatan. Seharusnya kalian berhenti sampai di sini.", "sawit_man", "", "Environtment/scene_sawit_man"),
-            new DialogueLine("PENJELAJAH", "Kami menemukan perubahan pada kawasan hutan dan dampaknya terhadap satwa. Kami ingin tahu siapa yang bertanggung jawab.", "penjelajah_angry", "", "Environtment/scene_sawit_man"),
-            new DialogueLine("DOCTOR SAWIT MAN", "Kalian hanya melihat sebagian kecil dari persoalan ini. Kalian tidak tahu apa yang sedang kalian hadapi.", "sawit_man", "", "Environtment/scene_sawit_man"),
-            new DialogueLine("PENJELAJAH", "Kerusakan habitat tidak bisa dianggap sebagai hal biasa. Kami akan memastikan petunjuk ini diperiksa.", "penjelajah_angry", "", "Environtment/scene_sawit_man"),
-            new DialogueLine("UI / PETUNJUK", "HADAPI DOCTOR SAWIT MAN. Selesaikan tantangan boss untuk melanjutkan misi.", "none", "", "Environtment/scene_sawit_man")
+            new DialogueLine("NARATOR", "Setelah mengumpulkan petunjuk dari dua lokasi, penjelajah menemukan seseorang yang tampaknya mengetahui lebih banyak tentang perubahan kawasan ini.", "none", "", "FigmaUI/Concept/background-fight-Orang-Hutan"),
+            new DialogueLine("DOCTOR SAWIT MAN", "Kalian sudah mengumpulkan cukup banyak catatan. Seharusnya kalian berhenti sampai di sini.", "sawit_man", "", "FigmaUI/Concept/background-fight-Orang-Hutan"),
+            new DialogueLine("PENJELAJAH", "Kami menemukan perubahan pada kawasan hutan dan dampaknya terhadap satwa. Kami ingin tahu siapa yang bertanggung jawab.", "penjelajah_angry", "", "FigmaUI/Concept/background-fight-Orang-Hutan"),
+            new DialogueLine("DOCTOR SAWIT MAN", "Kalian hanya melihat sebagian kecil dari persoalan ini. Kalian tidak tahu apa yang sedang kalian hadapi.", "sawit_man", "", "FigmaUI/Concept/background-fight-Orang-Hutan"),
+            new DialogueLine("PENJELAJAH", "Kerusakan habitat tidak bisa dianggap sebagai hal biasa. Kami akan memastikan petunjuk ini diperiksa.", "penjelajah_angry", "", "FigmaUI/Concept/background-fight-Orang-Hutan"),
+            new DialogueLine("UI / PETUNJUK", "HADAPI DOCTOR SAWIT MAN. Selesaikan tantangan boss untuk melanjutkan misi.", "none", "", "FigmaUI/Concept/background-fight-Orang-Hutan")
         };
 
         public static List<DialogueLine> BossStage1_Defeat = new List<DialogueLine>()
         {
-            new DialogueLine("DOCTOR SAWIT MAN", "Kalian belum memahami seluruh ceritanya. Ini belum berakhir.", "sawit_man", "", "Environtment/scene_sawit_man"),
-            new DialogueLine("PENJELAJAH", "Kami akan terus menelusuri petunjuk yang ada.", "penjelajah_happy", "", "Environtment/scene_sawit_man"),
-            new DialogueLine("NARATOR", "Doctor Sawit Man mundur. Petunjuk yang terkumpul membuka jalan untuk melanjutkan investigasi.", "none", "", "Environtment/scene_sawit_man"),
-            new DialogueLine("NARATOR", "Misi pada Stage ini telah selesai. Lanjutkan perjalanan untuk memulihkan kawasan berikutnya.", "none", "", "Environtment/scene_sawit_man")
+            new DialogueLine("DOCTOR SAWIT MAN", "Kalian belum memahami seluruh ceritanya. Ini belum berakhir.", "sawit_man", "", "FigmaUI/Concept/background-fight-Orang-Hutan"),
+            new DialogueLine("PENJELAJAH", "Kami akan terus menelusuri petunjuk yang ada.", "penjelajah_happy", "", "FigmaUI/Concept/background-fight-Orang-Hutan"),
+            new DialogueLine("NARATOR", "Doctor Sawit Man mundur. Petunjuk yang terkumpul membuka jalan untuk melanjutkan investigasi.", "none", "", "FigmaUI/Concept/background-fight-Orang-Hutan"),
+            new DialogueLine("NARATOR", "Misi pada Stage ini telah selesai. Lanjutkan perjalanan untuk memulihkan kawasan berikutnya.", "none", "", "FigmaUI/Concept/background-fight-Orang-Hutan")
         };
 
         public static List<DialogueLine> BossStage2_Intro = new List<DialogueLine>()
         {
-            new DialogueLine("NARATOR", "Catatan dan dokumentasi dari Stage sebelumnya membantu penjelajah menelusuri lokasi berikutnya.", "none", "", "Environtment/scene_sawit_man"),
-            new DialogueLine("DOCTOR SAWIT MAN", "Kalian masih mengikuti jejak itu? Aku sudah memperingatkan kalian untuk berhenti.", "sawit_man", "", "Environtment/scene_sawit_man"),
-            new DialogueLine("PENJELAJAH", "Petunjuk dari lokasi berbeda saling berkaitan. Kami tidak akan mengabaikan kerusakan yang terjadi.", "penjelajah_angry", "", "Environtment/scene_sawit_man"),
-            new DialogueLine("DOCTOR SAWIT MAN", "Satu kawasan yang rusak bukan berarti kalian memahami seluruh persoalannya.", "sawit_man", "", "Environtment/scene_sawit_man"),
-            new DialogueLine("PENJELAJAH", "Justru karena itu kami mengumpulkan informasi dari beberapa tempat. Semua petunjuk harus diperiksa.", "penjelajah_angry", "", "Environtment/scene_sawit_man"),
-            new DialogueLine("UI / PETUNJUK", "DOCTOR SAWIT MAN KEMBALI MENGHADANG. Selesaikan tantangan boss.", "none", "", "Environtment/scene_sawit_man")
+            new DialogueLine("NARATOR", "Catatan dan dokumentasi dari Stage sebelumnya membantu penjelajah menelusuri lokasi berikutnya.", "none", "", "FigmaUI/Concept/background-fight-Gajah-Asia"),
+            new DialogueLine("DOCTOR SAWIT MAN", "Kalian masih mengikuti jejak itu? Aku sudah memperingatkan kalian untuk berhenti.", "sawit_man", "", "FigmaUI/Concept/background-fight-Gajah-Asia"),
+            new DialogueLine("PENJELAJAH", "Petunjuk dari lokasi berbeda saling berkaitan. Kami tidak akan mengabaikan kerusakan yang terjadi.", "penjelajah_angry", "", "FigmaUI/Concept/background-fight-Gajah-Asia"),
+            new DialogueLine("DOCTOR SAWIT MAN", "Satu kawasan yang rusak bukan berarti kalian memahami seluruh persoalannya.", "sawit_man", "", "FigmaUI/Concept/background-fight-Gajah-Asia"),
+            new DialogueLine("PENJELAJAH", "Justru karena itu kami mengumpulkan informasi dari beberapa tempat. Semua petunjuk harus diperiksa.", "penjelajah_angry", "", "FigmaUI/Concept/background-fight-Gajah-Asia"),
+            new DialogueLine("UI / PETUNJUK", "DOCTOR SAWIT MAN KEMBALI MENGHADANG. Selesaikan tantangan boss.", "none", "", "FigmaUI/Concept/background-fight-Gajah-Asia")
         };
 
         public static List<DialogueLine> BossStage2_Defeat = new List<DialogueLine>()
         {
-            new DialogueLine("DOCTOR SAWIT MAN", "Kalian semakin dekat, tetapi masih ada satu bagian yang belum kalian lihat.", "sawit_man", "", "Environtment/scene_sawit_man"),
-            new DialogueLine("PENJELAJAH", "Kalau begitu, kami akan mencari bagian yang belum ditemukan itu.", "penjelajah_happy", "", "Environtment/scene_sawit_man"),
-            new DialogueLine("NARATOR", "Doctor Sawit Man kembali mundur. Petunjuk yang diperoleh mengarah pada area pemulihan hutan.", "none", "", "Environtment/scene_sawit_man"),
-            new DialogueLine("NARATOR", "Misi pada Stage ini telah selesai. Lanjutkan perjalanan untuk memulihkan kawasan berikutnya.", "none", "", "Environtment/scene_sawit_man")
+            new DialogueLine("DOCTOR SAWIT MAN", "Kalian semakin dekat, tetapi masih ada satu bagian yang belum kalian lihat.", "sawit_man", "", "FigmaUI/Concept/background-fight-Gajah-Asia"),
+            new DialogueLine("PENJELAJAH", "Kalau begitu, kami akan mencari bagian yang belum ditemukan itu.", "penjelajah_happy", "", "FigmaUI/Concept/background-fight-Gajah-Asia"),
+            new DialogueLine("NARATOR", "Doctor Sawit Man kembali mundur. Petunjuk yang diperoleh mengarah pada area pemulihan hutan.", "none", "", "FigmaUI/Concept/background-fight-Gajah-Asia"),
+            new DialogueLine("NARATOR", "Misi pada Stage ini telah selesai. Lanjutkan perjalanan untuk memulihkan kawasan berikutnya.", "none", "", "FigmaUI/Concept/background-fight-Gajah-Asia")
         };
 
         public static List<DialogueLine> BossStage3_Intro = new List<DialogueLine>()
         {
-            new DialogueLine("NARATOR", "Dari seluruh petunjuk yang dikumpulkan, penjelajah akhirnya menemukan hubungan antara keputusan pembukaan lahan dan kerusakan yang terjadi di kawasan hutan.", "none", "", "Environtment/scene_sawit_man"),
-            new DialogueLine("DOCTOR SAWIT MAN", "Kalian berhasil sampai sejauh ini. Apa lagi yang ingin kalian buktikan?", "sawit_man", "", "Environtment/scene_sawit_man"),
-            new DialogueLine("PENJELAJAH", "Petunjuk dari beberapa lokasi menunjukkan pola yang sama. Kami tidak akan membiarkan kerusakan ini diabaikan.", "penjelajah_angry", "", "Environtment/scene_sawit_man"),
-            new DialogueLine("DOCTOR SAWIT MAN", "Aku mengira pembukaan lahan akan memberi keuntungan tanpa menimbulkan akibat sebesar ini.", "sawit_man", "", "Environtment/scene_sawit_man"),
-            new DialogueLine("PENJELAJAH", "Keputusan yang tidak bertanggung jawab berdampak pada hutan dan kehidupan satwa. Dampaknya tidak bisa dihapus begitu saja.", "penjelajah_angry", "", "Environtment/scene_sawit_man"),
-            new DialogueLine("DOCTOR SAWIT MAN", "Aku tidak bisa menyangkal catatan dan dokumentasi yang kalian temukan.", "sawit_man", "", "Environtment/scene_sawit_man"),
-            new DialogueLine("UI / PETUNJUK", "PERTARUNGAN TERAKHIR. Selesaikan tantangan untuk mengakhiri konflik.", "none", "", "Environtment/scene_sawit_man")
+            new DialogueLine("NARATOR", "Dari seluruh petunjuk yang dikumpulkan, penjelajah akhirnya menemukan hubungan antara keputusan pembukaan lahan dan kerusakan yang terjadi di kawasan hutan.", "none", "", "FigmaUI/Concept/background-fight-dr-sawit"),
+            new DialogueLine("DOCTOR SAWIT MAN", "Kalian berhasil sampai sejauh ini. Apa lagi yang ingin kalian buktikan?", "sawit_man", "", "FigmaUI/Concept/background-fight-dr-sawit"),
+            new DialogueLine("PENJELAJAH", "Petunjuk dari beberapa lokasi menunjukkan pola yang sama. Kami tidak akan membiarkan kerusakan ini diabaikan.", "penjelajah_angry", "", "FigmaUI/Concept/background-fight-dr-sawit"),
+            new DialogueLine("DOCTOR SAWIT MAN", "Aku mengira pembukaan lahan akan memberi keuntungan tanpa menimbulkan akibat sebesar ini.", "sawit_man", "", "FigmaUI/Concept/background-fight-dr-sawit"),
+            new DialogueLine("PENJELAJAH", "Keputusan yang tidak bertanggung jawab berdampak pada hutan dan kehidupan satwa. Dampaknya tidak bisa dihapus begitu saja.", "penjelajah_angry", "", "FigmaUI/Concept/background-fight-dr-sawit"),
+            new DialogueLine("DOCTOR SAWIT MAN", "Aku tidak bisa menyangkal catatan dan dokumentasi yang kalian temukan.", "sawit_man", "", "FigmaUI/Concept/background-fight-dr-sawit"),
+            new DialogueLine("UI / PETUNJUK", "PERTARUNGAN TERAKHIR. Selesaikan tantangan untuk mengakhiri konflik.", "none", "", "FigmaUI/Concept/background-fight-dr-sawit")
         };
 
         public static List<DialogueLine> BossStage3_Defeat = new List<DialogueLine>()

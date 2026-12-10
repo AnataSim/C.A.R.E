@@ -281,6 +281,65 @@ namespace CARE.Gameplay
             // Garis merah target hitbox dihilangkan sesuai permintaan agar tampilan karakter bersih saat patroli
         }
 
+        private void EnsureCageOverlay(bool active)
+        {
+            if (enemyRect == null) return;
+
+            Transform existing = enemyRect.transform.Find("JailBarsOverlay");
+            if (!active)
+            {
+                if (existing != null) existing.gameObject.SetActive(false);
+                return;
+            }
+
+            if (existing != null)
+            {
+                existing.gameObject.SetActive(true);
+                existing.SetAsLastSibling();
+                return;
+            }
+
+            GameObject cageObj = new GameObject("JailBarsOverlay", typeof(RectTransform));
+            cageObj.transform.SetParent(enemyRect.transform, false);
+            RectTransform cRT = cageObj.GetComponent<RectTransform>();
+            cRT.anchorMin = Vector2.zero;
+            cRT.anchorMax = Vector2.one;
+            cRT.offsetMin = new Vector2(-10f, -10f);
+            cRT.offsetMax = new Vector2(10f, 10f);
+
+            Color barColor = new Color(0.18f, 0.20f, 0.24f, 0.92f);
+            // Vertical iron bars
+            for (int i = -2; i <= 2; i++)
+            {
+                GameObject bar = new GameObject($"Bar_{i}", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+                bar.transform.SetParent(cageObj.transform, false);
+                RectTransform bRT = bar.GetComponent<RectTransform>();
+                bRT.anchorMin = new Vector2(0.5f, 0f);
+                bRT.anchorMax = new Vector2(0.5f, 1f);
+                bRT.anchoredPosition = new Vector2(i * 44f, 0f);
+                bRT.sizeDelta = new Vector2(10f, 0f);
+                Image img = bar.GetComponent<Image>();
+                img.color = barColor;
+                img.raycastTarget = false;
+            }
+
+            // Top & Bottom frame bars
+            foreach (float yAnchor in new float[] { 0f, 1f })
+            {
+                GameObject frameBar = new GameObject($"FrameBar_{yAnchor}", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+                frameBar.transform.SetParent(cageObj.transform, false);
+                RectTransform fRT = frameBar.GetComponent<RectTransform>();
+                fRT.anchorMin = new Vector2(0f, yAnchor);
+                fRT.anchorMax = new Vector2(1f, yAnchor);
+                fRT.pivot = new Vector2(0.5f, yAnchor);
+                fRT.anchoredPosition = Vector2.zero;
+                fRT.sizeDelta = new Vector2(0f, 14f);
+                Image img = frameBar.GetComponent<Image>();
+                img.color = barColor;
+                img.raycastTarget = false;
+            }
+        }
+
         #endregion
 
         #region Setup UI Wiring
@@ -545,31 +604,46 @@ namespace CARE.Gameplay
             bossCurrentX = bossMaxX; // Starts on the right side
             bossMoveDirection = -1;  // Moves right-to-left first
 
-            // Konfigurasi pose sprite Dr. Sawit Man per stage gameplay:
-            // Gameplay 1 -> doctor_sawit_man_throw
-            // Gameplay 2 -> doctor_sawit_man_flask_up
-            // Gameplay 3 -> doctor_sawit_man_cannon
+            // Konfigurasi background & target sprite per stage gameplay:
+            if (combatPanel != null)
+            {
+                Image combatBg = combatPanel.GetComponent<Image>();
+                if (combatBg != null)
+                {
+                    string bgPath = stage == 1
+                        ? "FigmaUI/Concept/background-fight-Orang-Hutan"
+                        : (stage == 2 ? "FigmaUI/Concept/background-fight-Gajah-Asia" : "FigmaUI/Concept/background-fight-dr-sawit");
+                    Sprite stageBg = Resources.Load<Sprite>(bgPath);
+                    if (stageBg != null)
+                    {
+                        combatBg.sprite = stageBg;
+                        combatBg.color = Color.white;
+                    }
+                }
+            }
+
             if (stage == 1)
             {
-                enemyIdleSprite = Resources.Load<Sprite>("TemporaryAssets/Characters/doctor_sawit_man_throw");
+                enemyIdleSprite = Resources.Load<Sprite>("FigmaUI/Gambar Orangutan")
+                               ?? Resources.Load<Sprite>("TemporaryAssets/Animals/orangutan");
+                enemyEnragedSprite = enemyIdleSprite;
+                EnsureCageOverlay(true);
             }
             else if (stage == 2)
             {
-                enemyIdleSprite = Resources.Load<Sprite>("TemporaryAssets/Characters/doctor_sawit_man_flask_up");
+                enemyIdleSprite = Resources.Load<Sprite>("FigmaUI/Gambar Gajah Asia")
+                               ?? Resources.Load<Sprite>("TemporaryAssets/Animals/gajah_asia");
+                enemyEnragedSprite = enemyIdleSprite;
+                EnsureCageOverlay(true);
             }
-            else // Stage 3
+            else // Stage 3: Dr. Sawit Man
             {
-                enemyIdleSprite = Resources.Load<Sprite>("TemporaryAssets/Characters/doctor_sawit_man_cannon");
-            }
-
-            if (enemyIdleSprite == null)
-            {
-                enemyIdleSprite = Resources.Load<Sprite>("TemporaryAssets/Characters/doctor_sawit_man_idle")
+                enemyIdleSprite = Resources.Load<Sprite>("TemporaryAssets/Characters/doctor_sawit_man_cannon")
+                               ?? Resources.Load<Sprite>("TemporaryAssets/Characters/doctor_sawit_man_idle")
                                ?? Resources.Load<Sprite>("TemporaryAssets/Characters/doctor_sawit_man");
+                enemyEnragedSprite = Resources.Load<Sprite>("TemporaryAssets/Characters/doctor_sawit_man_enraged") ?? enemyIdleSprite;
+                EnsureCageOverlay(false);
             }
-
-            enemyEnragedSprite = Resources.Load<Sprite>("TemporaryAssets/Characters/doctor_sawit_man_enraged");
-            if (enemyEnragedSprite == null) enemyEnragedSprite = enemyIdleSprite;
 
             if (enemyImage != null && enemyIdleSprite != null)
             {
@@ -654,19 +728,20 @@ namespace CARE.Gameplay
             }
             else if (stage == 3 && level == 1)
             {
-                TargetMaxHP = 2000;
+                // Stage 3 dibuat 5% lebih mudah (HP -5%, Speed -5%, Waktu +2s)
+                TargetMaxHP = 1900;
                 MaxTurns = 12;
-                MaxLevelTime = 32f;
-                bossPatrolSpeed = 480f;
+                MaxLevelTime = 34f;
+                bossPatrolSpeed = 456f;
                 activeTileTypeCount = 6;
                 riggedSpawnProbability = 0.85f;
             }
-            else // Stage 3 Level 2 (Final Boss)
+            else // Stage 3 Level 2 (Final Boss - 5% easier)
             {
-                TargetMaxHP = 2600;
+                TargetMaxHP = 2470;
                 MaxTurns = 10;
-                MaxLevelTime = 28f;
-                bossPatrolSpeed = 560f;
+                MaxLevelTime = 30f;
+                bossPatrolSpeed = 532f;
                 activeTileTypeCount = 6;
                 riggedSpawnProbability = 0.92f;
             }
@@ -677,8 +752,12 @@ namespace CARE.Gameplay
 
             if (enemyNameText != null)
             {
-                string rank = (stage == 3) ? "KAPITALIS PEMBALAKAN" : (level == 2 ? "MANDOR HUTAN" : "INVESTIGASI LAWAN");
-                enemyNameText.text = $"DOCTOR SAWIT MAN ({rank})";
+                if (stage == 1)
+                    enemyNameText.text = "ORANGUTAN TERPENJARA (BEBASKAN!)";
+                else if (stage == 2)
+                    enemyNameText.text = "GAJAH ASIA TERPENJARA (BEBASKAN!)";
+                else
+                    enemyNameText.text = "DOCTOR SAWIT MAN (KAPITALIS PEMBALAKAN)";
             }
 
             if (enemyImage != null)
@@ -1124,17 +1203,18 @@ namespace CARE.Gameplay
                     yield return ReshuffleBoardRoutine();
                 }
 
-                // Check victory or defeat conditions
+                // Check victory (stage only ends on HP == 0 or TimeRemaining <= 0)
                 if (TargetCurrentHP <= 0)
                 {
                     yield return HandleVictorySequence();
                 }
-                else if (MovesRemaining <= 0)
-                {
-                    yield return HandleDefeatSequence("⚠️ LANGKAH HABIS!");
-                }
                 else
                 {
+                    if (MovesRemaining <= 0)
+                    {
+                        MovesRemaining = MaxTurns;
+                        UpdateHeaderUI();
+                    }
                     CanPlayerMove = true;
                 }
             }
