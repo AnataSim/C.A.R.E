@@ -624,17 +624,19 @@ namespace CARE.Gameplay
 
             if (stage == 1)
             {
-                enemyIdleSprite = Resources.Load<Sprite>("FigmaUI/Gambar Orangutan")
+                enemyIdleSprite = Resources.Load<Sprite>("FigmaUI/Orangutan Dalam Kandang")
+                               ?? Resources.Load<Sprite>("FigmaUI/Gambar Orangutan")
                                ?? Resources.Load<Sprite>("TemporaryAssets/Animals/orangutan");
                 enemyEnragedSprite = enemyIdleSprite;
-                EnsureCageOverlay(true);
+                EnsureCageOverlay(false);
             }
             else if (stage == 2)
             {
-                enemyIdleSprite = Resources.Load<Sprite>("FigmaUI/Gambar Gajah Asia")
+                enemyIdleSprite = Resources.Load<Sprite>("FigmaUI/Gajah Dalam Kandang")
+                               ?? Resources.Load<Sprite>("FigmaUI/Gambar Gajah Asia")
                                ?? Resources.Load<Sprite>("TemporaryAssets/Animals/gajah_asia");
                 enemyEnragedSprite = enemyIdleSprite;
-                EnsureCageOverlay(true);
+                EnsureCageOverlay(false);
             }
             else // Stage 3: Dr. Sawit Man
             {

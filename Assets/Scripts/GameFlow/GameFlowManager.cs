@@ -332,8 +332,12 @@ namespace CARE.Core
                     {
                         CareGameBootstrap.Instance.UpdateLobbyUI();
                         CareGameBootstrap.Instance.UpdateStageMapUI();
+                        CareGameBootstrap.Instance.ShowMisiTuntasModal("orangutan");
                     }
-                    ShowLobbyRestorasi();
+                    else
+                    {
+                        ShowLobbyRestorasi();
+                    }
                 });
             }
             else if (stageNumber == 2)
@@ -345,8 +349,12 @@ namespace CARE.Core
                     {
                         CareGameBootstrap.Instance.UpdateLobbyUI();
                         CareGameBootstrap.Instance.UpdateStageMapUI();
+                        CareGameBootstrap.Instance.ShowMisiTuntasModal("gajah_asia");
                     }
-                    ShowLobbyRestorasi();
+                    else
+                    {
+                        ShowLobbyRestorasi();
+                    }
                 });
             }
             else if (stageNumber == 3)

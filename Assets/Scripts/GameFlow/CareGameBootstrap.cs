@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -32,6 +32,8 @@ namespace CARE.Core
         private GameObject bossPanel;
         private GameObject endingPanel;
         private GameObject encyclopediaModal;
+        private GameObject misiTuntasModal;
+        private Image misiTuntasAnimalImg;
 
         // Title Screen Interactive Buttons
         private Button titleLobbyButton;
@@ -361,6 +363,9 @@ namespace CARE.Core
 
             // 9. Animal Dossier Modal (Figma Frame 143:2010 & 143:2768)
             dossierModal = BuildDossierModal(mainCanvas.transform);
+
+            // 9b. Misi Tuntas Claim Reward Modal (Concept/frameTuntas.png)
+            misiTuntasModal = BuildMisiTuntasModal(mainCanvas.transform);
 
             // 10. Screen Fader Overlay (Fade-In / Fade-Out Transition)
             BuildScreenFader(mainCanvas.transform);
@@ -821,6 +826,11 @@ namespace CARE.Core
 
         private Button CreatePauseConceptButton(Transform parent, string name, string iconSymbol, string label, Vector2 pos, Color bgColor, out Text labelText)
         {
+            return CreatePauseSpriteButton(parent, name, "", iconSymbol, label, pos, bgColor, out labelText);
+        }
+
+        private Button CreatePauseSpriteButton(Transform parent, string name, string spritePath, string fallbackSymbol, string label, Vector2 pos, Color fallbackColor, out Text labelText)
+        {
             GameObject btnObj = new GameObject(name, typeof(RectTransform));
             btnObj.transform.SetParent(parent, false);
             RectTransform rt = btnObj.GetComponent<RectTransform>();
@@ -828,18 +838,28 @@ namespace CARE.Core
             rt.sizeDelta = new Vector2(160f, 160f);
 
             Image bg = btnObj.AddComponent<Image>();
-            bg.color = bgColor;
-            Outline ol = btnObj.AddComponent<Outline>();
-            ol.effectColor = Color.black;
-            ol.effectDistance = new Vector2(3f, -3f);
+            Sprite sp = string.IsNullOrEmpty(spritePath) ? null : Resources.Load<Sprite>(spritePath);
+            if (sp != null)
+            {
+                bg.sprite = sp;
+                bg.preserveAspect = true;
+                bg.color = Color.white;
+            }
+            else
+            {
+                bg.color = fallbackColor;
+                Outline ol = btnObj.AddComponent<Outline>();
+                ol.effectColor = Color.black;
+                ol.effectDistance = new Vector2(3f, -3f);
+
+                Text iconTxt = CreateUIText("Icon", btnObj.transform, fallbackSymbol, 64, Color.white, FontStyle.Bold, Vector2.zero, new Vector2(140f, 140f));
+                Outline iconOl = iconTxt.gameObject.AddComponent<Outline>();
+                iconOl.effectColor = Color.black;
+                iconOl.effectDistance = new Vector2(2f, -2f);
+            }
 
             Button btn = btnObj.AddComponent<Button>();
             btn.targetGraphic = bg;
-
-            Text iconTxt = CreateUIText("Icon", btnObj.transform, iconSymbol, 64, Color.white, FontStyle.Bold, Vector2.zero, new Vector2(140f, 140f));
-            Outline iconOl = iconTxt.gameObject.AddComponent<Outline>();
-            iconOl.effectColor = Color.black;
-            iconOl.effectDistance = new Vector2(2f, -2f);
 
             labelText = CreateUIText("Label", btnObj.transform, label, 30, new Color(0.75f, 0.90f, 1f, 1f), FontStyle.Bold, new Vector2(0f, -120f), new Vector2(260f, 50f));
             Outline lblOl = labelText.gameObject.AddComponent<Outline>();
@@ -847,6 +867,89 @@ namespace CARE.Core
             lblOl.effectDistance = new Vector2(2f, -2f);
 
             return btn;
+        }
+
+        private GameObject BuildMisiTuntasModal(Transform parent)
+        {
+            GameObject modal = CreateFullScreenPanel("MisiTuntasModal", parent, new Color(0.02f, 0.16f, 0.30f, 1f));
+            Image bgImg = modal.GetComponent<Image>();
+            Sprite lvlBg = Resources.Load<Sprite>("FigmaUI/Background Level");
+            if (lvlBg != null)
+            {
+                bgImg.sprite = lvlBg;
+                bgImg.color = Color.white;
+            }
+
+            // Banner: placeholder-misi-tuntas.png
+            GameObject bannerObj = new GameObject("BannerMisiTuntas", typeof(RectTransform));
+            bannerObj.transform.SetParent(modal.transform, false);
+            RectTransform bRT = bannerObj.GetComponent<RectTransform>();
+            bRT.anchoredPosition = new Vector2(0f, 160f);
+            bRT.sizeDelta = new Vector2(950f, 150f);
+            Image bImg = bannerObj.AddComponent<Image>();
+            Sprite bannerSp = Resources.Load<Sprite>("FigmaUI/placeholder-misi-tuntas");
+            if (bannerSp != null)
+            {
+                bImg.sprite = bannerSp;
+                bImg.preserveAspect = true;
+                bImg.color = Color.white;
+            }
+
+            // Subtitle: "Kamu mendapatkan"
+            Text subTxt = CreateUIText("SubTitle", modal.transform, "Kamu mendapatkan", 44, Color.white, FontStyle.Bold, new Vector2(0f, 10f), new Vector2(700f, 65f));
+            Outline subOl = subTxt.gameObject.AddComponent<Outline>();
+            subOl.effectColor = Color.black;
+            subOl.effectDistance = new Vector2(2f, -2f);
+
+            // Reward Animal Icon
+            GameObject animalObj = new GameObject("RewardAnimalIcon", typeof(RectTransform));
+            animalObj.transform.SetParent(modal.transform, false);
+            RectTransform aRT = animalObj.GetComponent<RectTransform>();
+            aRT.anchoredPosition = new Vector2(0f, -140f);
+            aRT.sizeDelta = new Vector2(180f, 180f);
+            misiTuntasAnimalImg = animalObj.AddComponent<Image>();
+            misiTuntasAnimalImg.preserveAspect = true;
+
+            // Bottom-Right: btnSimpan.png
+            GameObject saveBtnObj = new GameObject("BtnSimpanReward", typeof(RectTransform));
+            saveBtnObj.transform.SetParent(modal.transform, false);
+            RectTransform sRT = saveBtnObj.GetComponent<RectTransform>();
+            sRT.anchorMin = new Vector2(1f, 0f);
+            sRT.anchorMax = new Vector2(1f, 0f);
+            sRT.pivot = new Vector2(1f, 0f);
+            sRT.anchoredPosition = new Vector2(-55f, 45f);
+            sRT.sizeDelta = new Vector2(280f, 125f);
+            Image sImg = saveBtnObj.AddComponent<Image>();
+            Sprite saveSp = Resources.Load<Sprite>("FigmaUI/btnSimpan");
+            if (saveSp != null)
+            {
+                sImg.sprite = saveSp;
+                sImg.preserveAspect = true;
+                sImg.color = Color.white;
+            }
+            Button saveBtn = saveBtnObj.AddComponent<Button>();
+            saveBtn.onClick.AddListener(() =>
+            {
+                if (CareAudioManager.Instance != null) CareAudioManager.Instance.PlayTransitionSFX();
+                modal.SetActive(false);
+                if (GameFlowManager.Instance != null) GameFlowManager.Instance.ShowLobbyRestorasi();
+            });
+
+            modal.SetActive(false);
+            return modal;
+        }
+
+        public void ShowMisiTuntasModal(string animalKey)
+        {
+            if (misiTuntasModal == null) return;
+            if (misiTuntasAnimalImg != null)
+            {
+                string path = animalKey == "gajah_asia" ? "FigmaUI/Tombol Gajah Asia" : "FigmaUI/Tombol Orangutan";
+                Sprite sp = Resources.Load<Sprite>(path);
+                if (sp != null) misiTuntasAnimalImg.sprite = sp;
+            }
+            misiTuntasModal.transform.SetAsLastSibling();
+            misiTuntasModal.SetActive(true);
         }
 
         private GameObject BuildLobbyPanel(Transform parent)
@@ -1649,18 +1752,28 @@ namespace CARE.Core
             ttRT.pivot = new Vector2(0f, 1f);
             titleText.alignment = TextAnchor.MiddleLeft;
 
-            // Pause Button (area klik transparan tepat di atas ikon || pada background)
+            // Pause Button (Tombol Pause dari Figma-ed di pojok kanan atas)
             GameObject pauseBtnObj = new GameObject("BtnPauseCombat", typeof(RectTransform));
             pauseBtnObj.transform.SetParent(panel.transform, false);
             RectTransform pbtnRT = pauseBtnObj.GetComponent<RectTransform>();
             pbtnRT.anchorMin = new Vector2(1f, 1f);
             pbtnRT.anchorMax = new Vector2(1f, 1f);
             pbtnRT.pivot = new Vector2(1f, 1f);
-            pbtnRT.anchoredPosition = new Vector2(-10f, -10f);
-            pbtnRT.sizeDelta = new Vector2(180f, 80f);
+            pbtnRT.anchoredPosition = new Vector2(-20f, -15f);
+            pbtnRT.sizeDelta = new Vector2(150f, 68f);
 
             Image pauseBtnImg = pauseBtnObj.AddComponent<Image>();
-            pauseBtnImg.color = Color.clear;
+            Sprite pauseSprite = Resources.Load<Sprite>("FigmaUI/Tombol Pause");
+            if (pauseSprite != null)
+            {
+                pauseBtnImg.sprite = pauseSprite;
+                pauseBtnImg.preserveAspect = true;
+                pauseBtnImg.color = Color.white;
+            }
+            else
+            {
+                pauseBtnImg.color = Color.clear;
+            }
             pauseBtnImg.raycastTarget = true;
             Button pauseButton = pauseBtnObj.AddComponent<Button>();
             pauseButton.onClick.AddListener(() =>
@@ -1718,6 +1831,7 @@ namespace CARE.Core
 
             // 2. Right Side Live Combat HUD (Real-time Live Stats)
             GameObject rightHud = CreateUIBox("RightCombatHUD", panel.transform, new Color(0.04f, 0.08f, 0.06f, 0.94f));
+            rightHud.SetActive(false);
             RectTransform hudRT = rightHud.GetComponent<RectTransform>();
             hudRT.anchorMin = new Vector2(1f, 0.5f);
             hudRT.anchorMax = new Vector2(1f, 0.5f);
@@ -1735,16 +1849,15 @@ namespace CARE.Core
             hhRT.sizeDelta = new Vector2(255, 38);
             CreateUIText("HudTitle", hudHeader.transform, "ðŸ“Š STATUS MISI", 17, new Color(1f, 0.88f, 0.25f), FontStyle.Bold, Vector2.zero, new Vector2(250, 32));
 
-            // Stat 1: â±ï¸ TIMER COUNTDOWN
-            GameObject timerBox = CreateUIBox("TimerBox", rightHud.transform, new Color(0.07f, 0.14f, 0.11f, 0.95f));
-            RectTransform tboxRT = timerBox.GetComponent<RectTransform>();
-            tboxRT.anchorMin = new Vector2(0.5f, 1f);
-            tboxRT.anchorMax = new Vector2(0.5f, 1f);
-            tboxRT.pivot = new Vector2(0.5f, 1f);
-            tboxRT.anchoredPosition = new Vector2(0, -56);
-            tboxRT.sizeDelta = new Vector2(255, 68);
-            CreateUIText("TimerLbl", timerBox.transform, "â±ï¸ SISA WAKTU", 13, new Color(0.6f, 0.85f, 0.8f), FontStyle.Bold, new Vector2(0, 15), new Vector2(240, 22));
-            Text timerText = CreateUIText("TimerText", timerBox.transform, "00:30", 26, new Color(0.4f, 0.95f, 0.95f), FontStyle.Bold, new Vector2(0, -11), new Vector2(240, 32));
+            // Stat 1: Countdown Timer tepat di bawah HP Bar (Top-Center)
+            Text timerText = CreateUIText("TimerText", panel.transform, "00:30", 32, Color.white, FontStyle.Bold, new Vector2(0f, -88f), new Vector2(240f, 40f));
+            RectTransform tTextRT = timerText.GetComponent<RectTransform>();
+            tTextRT.anchorMin = new Vector2(0.5f, 1f);
+            tTextRT.anchorMax = new Vector2(0.5f, 1f);
+            tTextRT.pivot = new Vector2(0.5f, 1f);
+            Outline timerOl = timerText.gameObject.AddComponent<Outline>();
+            timerOl.effectColor = Color.black;
+            timerOl.effectDistance = new Vector2(2f, -2f);
 
             // Stat 2: ðŸŽ¯ TURNS COUNTER
             GameObject turnsBox = CreateUIBox("TurnsBox", rightHud.transform, new Color(0.07f, 0.14f, 0.11f, 0.95f));
@@ -1898,14 +2011,14 @@ namespace CARE.Core
             ptOutline.effectColor = Color.black;
             ptOutline.effectDistance = new Vector2(3f, -3f);
 
-            // 1. Pengaturan (Left - Blue)
-            Button btnMute = CreatePauseConceptButton(pauseModal.transform, "BtnPauseMute", "SFX", "Pengaturan", new Vector2(-320f, -20f), new Color(0.08f, 0.42f, 0.82f, 1f), out Text muteTxt);
+            // 1. Pengaturan (Left - Tombol Pengaturan.png)
+            Button btnMute = CreatePauseSpriteButton(pauseModal.transform, "BtnPauseMute", "FigmaUI/Tombol Pengaturan", "SFX", "Pengaturan", new Vector2(-320f, -20f), new Color(0.08f, 0.42f, 0.82f, 1f), out Text muteTxt);
 
-            // 2. Lanjutkan (Center - Blue)
-            Button btnResume = CreatePauseConceptButton(pauseModal.transform, "BtnPauseResume", ">", "Lanjutkan", new Vector2(0f, -20f), new Color(0.08f, 0.42f, 0.82f, 1f), out _);
+            // 2. Lanjutkan (Center - Tombol Lanjutkan.png)
+            Button btnResume = CreatePauseSpriteButton(pauseModal.transform, "BtnPauseResume", "FigmaUI/Tombol Lanjutkan", ">", "Lanjutkan", new Vector2(0f, -20f), new Color(0.08f, 0.42f, 0.82f, 1f), out _);
 
-            // 3. Menyerah (Right - Red)
-            Button btnStageMap = CreatePauseConceptButton(pauseModal.transform, "BtnPauseStageMap", "X", "Menyerah", new Vector2(320f, -20f), new Color(0.85f, 0.22f, 0.22f, 1f), out _);
+            // 3. Menyerah (Right - Tombol Menyerah.png)
+            Button btnStageMap = CreatePauseSpriteButton(pauseModal.transform, "BtnPauseStageMap", "FigmaUI/Tombol Menyerah", "X", "Menyerah", new Vector2(320f, -20f), new Color(0.85f, 0.22f, 0.22f, 1f), out _);
 
             pauseModal.SetActive(false);
 
