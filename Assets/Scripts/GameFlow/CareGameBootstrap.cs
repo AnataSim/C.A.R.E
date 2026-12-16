@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -780,19 +780,23 @@ namespace CARE.Core
             bodyRT.anchorMin = Vector2.zero;
             bodyRT.anchorMax = Vector2.one;
             bodyRT.pivot = new Vector2(0.5f, 0.5f);
-            bodyRT.offsetMin = new Vector2(60f, 25f);
-            bodyRT.offsetMax = new Vector2(-100f, -25f);
+            bodyRT.offsetMin = new Vector2(55f, 25f);
+            bodyRT.offsetMax = new Vector2(-130f, -25f);
 
             Text bodyText = bodyObj.AddComponent<Text>();
             bodyText.text = "Menyiapkan narasi...";
             bodyText.font = gameFont;
-            bodyText.fontSize = 34;
+            bodyText.fontSize = 32;
             bodyText.fontStyle = FontStyle.Bold;
             bodyText.color = new Color(0.36f, 0.04f, 0.04f, 1f);
             bodyText.alignment = TextAnchor.MiddleLeft;
             bodyText.horizontalOverflow = HorizontalWrapMode.Wrap;
             bodyText.verticalOverflow = VerticalWrapMode.Overflow;
+            bodyText.lineSpacing = 1.15f;
             bodyText.raycastTarget = false;
+
+            DialogueLetterSpacing letterSpacing = bodyObj.AddComponent<DialogueLetterSpacing>();
+            letterSpacing.Spacing = 2.0f;
 
             // Continue Indicator (â–¶)
             GameObject indObj = new GameObject("ContinueIndicator", typeof(RectTransform));
@@ -946,11 +950,25 @@ namespace CARE.Core
             return modal;
         }
 
-                public void OpenSettingsModal()
+        public void OpenSettingsModal()
         {
             if (settingsModal == null) return;
             settingsModal.transform.SetAsLastSibling();
+            if (ScreenFader.Instance != null)
+            {
+                ScreenFader.Instance.transform.SetAsLastSibling();
+            }
             settingsModal.SetActive(true);
+        }
+
+        public void CloseSettingsModal()
+        {
+            if (settingsModal != null) settingsModal.SetActive(false);
+        }
+
+        public bool IsSettingsOpen()
+        {
+            return settingsModal != null && settingsModal.activeSelf;
         }
 
         private GameObject BuildSettingsModal(Transform parent)
@@ -997,14 +1015,86 @@ namespace CARE.Core
                 if (CareAudioManager.Instance != null) CareAudioManager.Instance.SetMasterVolume(val);
             });
 
-            CreateSettingsSliderRow(modal.transform, "Background SFX", new Vector2(0f, 0f), 0f, 2f, initBgm, true, val =>
+            CreateSettingsSliderRow(modal.transform, "BGM", new Vector2(0f, 0f), 0f, 2f, initBgm, true, val =>
             {
                 if (CareAudioManager.Instance != null) CareAudioManager.Instance.SetBgmVolume(val);
             });
 
-            CreateSettingsSliderRow(modal.transform, "Voice SFX", new Vector2(0f, -140f), 0f, 2f, initVoice, true, val =>
+            CreateSettingsSliderRow(modal.transform, "SFX", new Vector2(0f, -140f), 0f, 2f, initVoice, true, val =>
             {
                 if (CareAudioManager.Instance != null) CareAudioManager.Instance.SetVoiceVolume(val);
+            });
+
+            // Credit Pop-up Modal (muncul saat tombol CREDITS ditekan)
+            GameObject creditsPopup = CreateFullScreenPanel("CreditsPopupModal", modal.transform, new Color(0f, 0f, 0f, 0.78f));
+            GameObject cpCard = CreateUIBox("CreditsCard", creditsPopup.transform, new Color(0.03f, 0.14f, 0.27f, 0.98f));
+            RectTransform cpRT = cpCard.GetComponent<RectTransform>();
+            cpRT.sizeDelta = new Vector2(900f, 520f);
+            cpRT.anchoredPosition = Vector2.zero;
+            Outline cpOl = cpCard.AddComponent<Outline>();
+            cpOl.effectColor = new Color(0.95f, 0.78f, 0.22f, 1f);
+            cpOl.effectDistance = new Vector2(3f, -3f);
+
+            CreateUIText("CreditsPopupTitle", cpCard.transform, "CREDITS", 38, new Color(0.95f, 0.85f, 0.30f), FontStyle.Bold, new Vector2(0f, 205f), new Vector2(700f, 52f));
+            CreateUIButton("BtnCloseCreditsX", cpCard.transform, "X", new Vector2(405f, 215f), new Vector2(48f, 48f), new Color(0.75f, 0.22f, 0.22f), () =>
+            {
+                creditsPopup.SetActive(false);
+            });
+
+            GameObject cpBox = CreateUIBox("CreditsListBox", cpCard.transform, new Color(0.02f, 0.09f, 0.18f, 0.95f));
+            RectTransform cpbRT = cpBox.GetComponent<RectTransform>();
+            cpbRT.sizeDelta = new Vector2(820f, 280f);
+            cpbRT.anchoredPosition = new Vector2(0f, 10f);
+
+            // Credit 1: SFX Voice Note Doctor Sawit
+            Text cr1Title = CreateUIText("Credit1Title", cpBox.transform, "1. SFX Voice Note Doctor Sawit", 22, Color.white, FontStyle.Bold, new Vector2(-95f, 92f), new Vector2(590f, 32f));
+            cr1Title.alignment = TextAnchor.MiddleLeft;
+            Text cr1Url = CreateUIText("Credit1Url", cpBox.transform, "https://youtu.be/UOkkgJQ5LAk?si=bvcBM2YDvA2sRpyG", 16, new Color(0.65f, 0.88f, 1f), FontStyle.Normal, new Vector2(-95f, 64f), new Vector2(590f, 26f));
+            cr1Url.alignment = TextAnchor.MiddleLeft;
+            CreateUIButton("BtnOpenCredit1", cpBox.transform, "BUKA", new Vector2(320f, 78f), new Vector2(110f, 42f), new Color(0.18f, 0.52f, 0.78f), () =>
+            {
+                Application.OpenURL("https://youtu.be/UOkkgJQ5LAk?si=bvcBM2YDvA2sRpyG");
+            });
+
+            // Credit 2: Sound MC Text
+            Text cr2Title = CreateUIText("Credit2Title", cpBox.transform, "2. Sound MC Text (Voice Tone)", 22, Color.white, FontStyle.Bold, new Vector2(-95f, 12f), new Vector2(590f, 32f));
+            cr2Title.alignment = TextAnchor.MiddleLeft;
+            Text cr2Url = CreateUIText("Credit2Url", cpBox.transform, "https://youtu.be/zKRndga-ooo?si=VGJSyUkRu3-OdIE-", 16, new Color(0.65f, 0.88f, 1f), FontStyle.Normal, new Vector2(-95f, -16f), new Vector2(590f, 26f));
+            cr2Url.alignment = TextAnchor.MiddleLeft;
+            CreateUIButton("BtnOpenCredit2", cpBox.transform, "BUKA", new Vector2(320f, -2f), new Vector2(110f, 42f), new Color(0.18f, 0.52f, 0.78f), () =>
+            {
+                Application.OpenURL("https://youtu.be/zKRndga-ooo?si=VGJSyUkRu3-OdIE-");
+            });
+
+            // Credit 3: BGM & SFX Pixabay
+            Text cr3Title = CreateUIText("Credit3Title", cpBox.transform, "3. BGM & SFX (Musik & Efek Suara)", 22, Color.white, FontStyle.Bold, new Vector2(-95f, -68f), new Vector2(590f, 32f));
+            cr3Title.alignment = TextAnchor.MiddleLeft;
+            Text cr3Url = CreateUIText("Credit3Url", cpBox.transform, "https://pixabay.com/", 16, new Color(0.65f, 0.88f, 1f), FontStyle.Normal, new Vector2(-95f, -96f), new Vector2(590f, 26f));
+            cr3Url.alignment = TextAnchor.MiddleLeft;
+            CreateUIButton("BtnOpenCredit3", cpBox.transform, "BUKA", new Vector2(320f, -82f), new Vector2(110f, 42f), new Color(0.18f, 0.52f, 0.78f), () =>
+            {
+                Application.OpenURL("https://pixabay.com/");
+            });
+
+            CreateUIButton("BtnCloseCredits", cpCard.transform, "TUTUP", new Vector2(0f, -190f), new Vector2(240f, 54f), new Color(0.22f, 0.55f, 0.35f), () =>
+            {
+                creditsPopup.SetActive(false);
+            });
+            creditsPopup.SetActive(false);
+
+            // Tombol CREDIT di bawah slider Pengaturan
+            Button creditBtn = CreateUIButton("BtnCredits", modal.transform, "CREDITS", new Vector2(0f, -290f), new Vector2(280f, 68f), new Color(0.90f, 0.65f, 0.12f), () =>
+            {
+                creditsPopup.SetActive(true);
+                creditsPopup.transform.SetAsLastSibling();
+            });
+            Outline cbOl = creditBtn.gameObject.AddComponent<Outline>();
+            cbOl.effectColor = Color.black;
+            cbOl.effectDistance = new Vector2(2f, -2f);
+
+            backBtn.onClick.AddListener(() =>
+            {
+                creditsPopup.SetActive(false);
             });
 
             modal.SetActive(false);
@@ -1977,7 +2067,25 @@ namespace CARE.Core
 
         private void RefreshDossierTabContent()
         {
-            if (dossierSelectedLevel == 1 || dossierSelectedAnimal == "orangutan")
+            if (dossierSelectedAnimal == "harimau")
+            {
+                if (dossierDescText != null)
+                {
+                    dossierDescText.text =
+                        "Harimau Sumatera (Panthera tigris sumatrae) merupakan predator puncak endemik Pulau Sumatera yang berperan penting menjaga keseimbangan populasi satwa rimba, dan kini berstatus sangat terancam punah (Critically Endangered).\n\n" +
+                        "Kebakaran hutan dan pembukaan lahan secara masif menghancurkan hutan berkanopi lebat tempatnya berlindung dan berburu, sekaligus memicu konflik satwa dengan manusia.";
+                }
+
+                if (dossierTaxoDetailsText != null)
+                    dossierTaxoDetailsText.text = "Famili: Felidae\nGenus: Panthera\nSpesies: Panthera tigris sumatrae";
+
+                if (dossierMakananDetailsText != null)
+                    dossierMakananDetailsText.text = "Karnivora: Rusa timor, babi hutan, kancil, dan tapir.";
+
+                if (dossierHabitatDetailsText != null)
+                    dossierHabitatDetailsText.text = "Hutan hujan tropis dataran rendah hingga pegunungan dengan tutupan vegetasi lebat di Pulau Sumatera.";
+            }
+            else if (dossierSelectedAnimal == "orangutan" || dossierSelectedLevel == 1)
             {
                 if (dossierDescText != null)
                 {
@@ -2677,5 +2785,125 @@ namespace CARE.Core
         }
 
         #endregion
+    }
+
+    /// <summary>
+    /// Mengatur jarak antar huruf (letter spacing) pada komponen UnityEngine.UI.Text.
+    /// </summary>
+    public class DialogueLetterSpacing : BaseMeshEffect
+    {
+        [SerializeField] private float spacing = 3.5f;
+
+        public float Spacing
+        {
+            get => spacing;
+            set
+            {
+                if (Mathf.Approximately(spacing, value)) return;
+                spacing = value;
+                if (graphic != null) graphic.SetVerticesDirty();
+            }
+        }
+
+        public override void ModifyMesh(VertexHelper vh)
+        {
+            if (!IsActive() || vh.currentVertCount == 0 || Mathf.Approximately(spacing, 0f))
+                return;
+
+            Text uiText = GetComponent<Text>();
+            if (uiText == null) return;
+
+            var verts = new List<UIVertex>();
+            vh.GetUIVertexStream(verts);
+            int quadCount = verts.Count / 6;
+            if (quadCount <= 1) return;
+
+            float lineTolerance = Mathf.Max(6f, uiText.fontSize * 0.45f);
+            List<List<int>> lines = new List<List<int>>();
+            List<float> lineYs = new List<float>();
+
+            for (int q = 0; q < quadCount; q++)
+            {
+                int baseIdx = q * 6;
+                float cy = (verts[baseIdx].position.y + verts[baseIdx + 2].position.y) * 0.5f;
+
+                int matchedLine = -1;
+                for (int l = 0; l < lineYs.Count; l++)
+                {
+                    if (Mathf.Abs(cy - lineYs[l]) <= lineTolerance)
+                    {
+                        matchedLine = l;
+                        break;
+                    }
+                }
+                if (matchedLine < 0)
+                {
+                    matchedLine = lines.Count;
+                    lines.Add(new List<int>());
+                    lineYs.Add(cy);
+                }
+                lines[matchedLine].Add(q);
+            }
+
+            bool isCenter = uiText.alignment == TextAnchor.UpperCenter ||
+                            uiText.alignment == TextAnchor.MiddleCenter ||
+                            uiText.alignment == TextAnchor.LowerCenter;
+            bool isRight = uiText.alignment == TextAnchor.UpperRight ||
+                           uiText.alignment == TextAnchor.MiddleRight ||
+                           uiText.alignment == TextAnchor.LowerRight;
+
+            foreach (var lineQuads in lines)
+            {
+                if (lineQuads.Count <= 1) continue;
+
+                lineQuads.Sort((a, b) => verts[a * 6].position.x.CompareTo(verts[b * 6].position.x));
+
+                float effectiveSpacing = spacing;
+                Rect r = uiText.rectTransform.rect;
+                if (!isCenter && !isRight)
+                {
+                    float maxRight = float.MinValue;
+                    for (int i = 0; i < lineQuads.Count; i++)
+                    {
+                        float rx = verts[lineQuads[i] * 6 + 2].position.x;
+                        if (rx > maxRight) maxRight = rx;
+                    }
+                    float availableExtra = Mathf.Max(0f, r.xMax - maxRight);
+                    effectiveSpacing = Mathf.Min(spacing, availableExtra / (lineQuads.Count - 1));
+                }
+                else if (isCenter)
+                {
+                    float minLeft = float.MaxValue;
+                    float maxRight = float.MinValue;
+                    for (int i = 0; i < lineQuads.Count; i++)
+                    {
+                        float lx = verts[lineQuads[i] * 6].position.x;
+                        float rx = verts[lineQuads[i] * 6 + 2].position.x;
+                        if (lx < minLeft) minLeft = lx;
+                        if (rx > maxRight) maxRight = rx;
+                    }
+                    float availableExtra = Mathf.Max(0f, Mathf.Min(minLeft - r.xMin, r.xMax - maxRight) * 2f);
+                    effectiveSpacing = Mathf.Min(spacing, availableExtra / (lineQuads.Count - 1));
+                }
+
+                float totalExtra = (lineQuads.Count - 1) * effectiveSpacing;
+                float alignOffset = isCenter ? -totalExtra * 0.5f : (isRight ? -totalExtra : 0f);
+
+                for (int i = 0; i < lineQuads.Count; i++)
+                {
+                    float shiftX = i * effectiveSpacing + alignOffset;
+                    int baseIdx = lineQuads[i] * 6;
+                    for (int v = 0; v < 6; v++)
+                    {
+                        UIVertex vt = verts[baseIdx + v];
+                        vt.position.x += shiftX;
+                        verts[baseIdx + v] = vt;
+                    }
+                }
+            }
+
+            vh.Clear();
+            vh.AddUIVertexTriangleStream(verts);
+        }
     }
 }

@@ -127,26 +127,26 @@ namespace CARE.Audio
             AudioListener.volume = MasterVolume;
             if (bgmSource != null) bgmSource.volume = 0.45f * BgmVolume;
             if (ambienceSource != null) ambienceSource.volume = 0.35f * BgmVolume;
-            if (sfxSource != null) sfxSource.volume = 1f * MasterVolume;
+            if (sfxSource != null) sfxSource.volume = Mathf.Clamp01(VoiceVolume);
         }
 
-        public void PlayBGM(AudioClip clip, float volume = 0.8f)
+        public void PlayBGM(AudioClip clip, float volume = 0.45f)
         {
             if (clip == null || bgmSource == null) return;
             if (bgmSource.clip == clip && bgmSource.isPlaying) return;
 
             bgmSource.clip = clip;
-            bgmSource.volume = volume;
+            bgmSource.volume = volume * BgmVolume;
             bgmSource.Play();
         }
 
-        public void PlayAmbience(AudioClip clip, float volume = 0.5f)
+        public void PlayAmbience(AudioClip clip, float volume = 0.35f)
         {
             if (clip == null || ambienceSource == null) return;
             if (ambienceSource.clip == clip && ambienceSource.isPlaying) return;
 
             ambienceSource.clip = clip;
-            ambienceSource.volume = volume;
+            ambienceSource.volume = volume * BgmVolume;
             ambienceSource.Play();
         }
 
@@ -159,7 +159,7 @@ namespace CARE.Audio
         {
             if (clip != null && sfxSource != null)
             {
-                sfxSource.PlayOneShot(clip, volume);
+                sfxSource.PlayOneShot(clip, Mathf.Clamp(volume * VoiceVolume, 0f, 2f));
             }
         }
 

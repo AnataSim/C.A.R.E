@@ -253,7 +253,8 @@ namespace CARE.UI
             StopVoiceTone(); // Hentikan tone suara saat ini seketika
             if (skipDialogSFX != null && audioSource != null)
             {
-                audioSource.PlayOneShot(skipDialogSFX, 0.75f);
+                float sfxVol = CARE.Audio.CareAudioManager.Instance != null ? CARE.Audio.CareAudioManager.Instance.VoiceVolume : 1f;
+                audioSource.PlayOneShot(skipDialogSFX, 0.75f * sfxVol);
             }
             EndDialogue();
         }
@@ -850,9 +851,10 @@ namespace CARE.UI
             // Hentikan suara sebelumnya sebelum berganti ke klip baru
             StopVoiceTone();
 
+            float sfxScale = CARE.Audio.CareAudioManager.Instance != null ? CARE.Audio.CareAudioManager.Instance.VoiceVolume : 1f;
             voiceAudioSource.clip = toneClip;
             voiceAudioSource.time = 0f;
-            voiceAudioSource.volume = isAgoti ? agotiVoiceVolume : 0.85f;
+            voiceAudioSource.volume = (isAgoti ? agotiVoiceVolume : 0.85f) * sfxScale;
             voiceAudioSource.pitch = isAgoti ? agotiVoicePitch : 1.0f; // Dicepetin pitch-nya saat Agoti berbicara
             voiceAudioSource.loop = true;
             voiceAudioSource.Play();
@@ -917,7 +919,8 @@ namespace CARE.UI
                     // Fallback SFX ketikan halus jika tone audio belum tersedia
                     if (toneClip == null && i % 2 == 0 && typewriterSFX != null && audioSource != null)
                     {
-                        audioSource.PlayOneShot(typewriterSFX, 0.4f);
+                        float sfxVol = CARE.Audio.CareAudioManager.Instance != null ? CARE.Audio.CareAudioManager.Instance.VoiceVolume : 1f;
+                        audioSource.PlayOneShot(typewriterSFX, 0.4f * sfxVol);
                     }
                     yield return new WaitForSecondsRealtime(typingSpeed);
                 }
