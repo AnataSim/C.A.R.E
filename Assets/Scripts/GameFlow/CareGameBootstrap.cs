@@ -789,13 +789,13 @@ namespace CARE.Core
             bodyRT.anchorMax = Vector2.one;
             bodyRT.pivot = new Vector2(0.5f, 0.5f);
             bodyRT.offsetMin = new Vector2(55f, 25f);
-            bodyRT.offsetMax = new Vector2(-130f, -25f);
+            bodyRT.offsetMax = new Vector2(-145f, -25f);
 
             Text bodyText = bodyObj.AddComponent<Text>();
             bodyText.text = "Menyiapkan narasi...";
             bodyText.font = gameFont;
             bodyText.fontSize = 32;
-            bodyText.fontStyle = FontStyle.Bold;
+            bodyText.fontStyle = FontStyle.Normal;
             bodyText.color = new Color(0.36f, 0.04f, 0.04f, 1f);
             bodyText.alignment = TextAnchor.MiddleLeft;
             bodyText.horizontalOverflow = HorizontalWrapMode.Wrap;
@@ -828,15 +828,15 @@ namespace CARE.Core
             Button continueBtn = cardFillObj.AddComponent<Button>();
             continueBtn.targetGraphic = cardFillImg;
 
-            // Tombol Pause di Pojok Kanan Atas pada Story (Opening & Stage 1/2/3 Intro)
+            // Tombol Pause di Pojok Kanan Atas pada Story (posisi sejajar dengan background-fight-* agar tidak bertumpuk)
             GameObject storyPauseBtnObj = new GameObject("BtnPauseStory", typeof(RectTransform));
             storyPauseBtnObj.transform.SetParent(panel.transform, false);
             RectTransform spbRT = storyPauseBtnObj.GetComponent<RectTransform>();
             spbRT.anchorMin = new Vector2(1f, 1f);
             spbRT.anchorMax = new Vector2(1f, 1f);
             spbRT.pivot = new Vector2(1f, 1f);
-            spbRT.anchoredPosition = new Vector2(-30f, -25f);
-            spbRT.sizeDelta = new Vector2(85f, 85f);
+            spbRT.anchoredPosition = new Vector2(0f, -12f);
+            spbRT.sizeDelta = new Vector2(190f, 88f);
 
             Image spbImg = storyPauseBtnObj.AddComponent<Image>();
             Sprite spbSprite = Resources.Load<Sprite>("FigmaUI/Tombol Pause");
@@ -904,7 +904,7 @@ namespace CARE.Core
             {
                 DialogueManager.Instance.SetupUI(panel, speakerText, bodyText, portraitImg, continueBtn, continueIndicator.gameObject, bgImg, skipBtn);
                 DialogueManager.Instance.SetupSpeechBubbleUI(cardBorderRT, cardBorderImg, cardFillImg, headImg, null, actorMCImg, actorAnimalImg, actorAnimal2Img);
-                DialogueManager.Instance.SetupPauseModal(storyPauseModal);
+                DialogueManager.Instance.SetupPauseModal(storyPauseModal, spbImg);
             }
 
             panel.SetActive(false);
@@ -1374,7 +1374,7 @@ namespace CARE.Core
             Text congratsTxt = CreateUIText("CongratsText", finaleModal.transform, "Selamat kamu telah mengalahkan Dr. Sawit Man dan Menyelamatkan Hutan!", 40, Color.white, FontStyle.Bold, new Vector2(0f, 20f), new Vector2(1400f, 120f));
             congratsTxt.gameObject.AddComponent<Outline>().effectColor = Color.black;
 
-            Text teaserTxt = CreateUIText("TeaserText", finaleModal.transform, "", 32, new Color(1f, 0.82f, 0.25f, 1f), FontStyle.Bold, new Vector2(0f, -120f), new Vector2(1200f, 70f));
+            Text teaserTxt = CreateUIText("TeaserText", finaleModal.transform, "", 32, new Color(0.95f, 0.18f, 0.18f, 1f), FontStyle.Bold, new Vector2(0f, -120f), new Vector2(1200f, 70f));
             teaserTxt.gameObject.AddComponent<Outline>().effectColor = Color.black;
 
             GameObject saveBtnObj = new GameObject("BtnSimpanFinale", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
@@ -2050,7 +2050,6 @@ namespace CARE.Core
             detailsText.font = gameFont;
             detailsText.fontSize = 25;
             detailsText.fontStyle = FontStyle.Normal;
-            detailsText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             detailsText.color = Color.white;
             detailsText.alignment = TextAnchor.UpperLeft;
             detailsText.lineSpacing = 1.2f;

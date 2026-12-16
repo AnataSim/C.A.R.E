@@ -97,6 +97,9 @@ namespace CARE.UI
         private Action onCompleteCallback;
         private Coroutine typingCoroutine;
         private GameObject pauseModal;
+        private Image pauseButtonImage;
+        private Sprite boxNormalSprite;
+        private Sprite boxCharacterSprite;
 
         public bool IsPaused { get; private set; } = false;
 
@@ -259,9 +262,10 @@ namespace CARE.UI
             EndDialogue();
         }
 
-        public void SetupPauseModal(GameObject modal)
+        public void SetupPauseModal(GameObject modal, Image pauseBtnImg = null)
         {
             pauseModal = modal;
+            pauseButtonImage = pauseBtnImg;
             if (pauseModal != null) pauseModal.SetActive(false);
         }
 
@@ -385,6 +389,19 @@ namespace CARE.UI
 
             bool isMaroon = (line.backgroundKey == "color_maroon");
 
+            if (skipButton != null)
+            {
+                skipButton.gameObject.SetActive(!isMaroon);
+            }
+
+            // Jika background sudah memiliki gambar Tombol Pause bawaan (background-fight-*),
+            // buat overlay BtnPauseStory transparan agar tidak menumpuk ganda.
+            if (pauseButtonImage != null)
+            {
+                bool hasBakedPause = !string.IsNullOrEmpty(line.backgroundKey) && line.backgroundKey.Contains("background-fight-");
+                pauseButtonImage.color = hasBakedPause ? Color.clear : Color.white;
+            }
+
             // Background handling
             if (isMaroon)
             {
@@ -471,7 +488,13 @@ namespace CARE.UI
                 else
                 {
                     if (cardBorderImage != null)
+                    {
+                        if (boxNormalSprite == null) boxNormalSprite = Resources.Load<Sprite>("FigmaUI/Box");
+                        if (boxCharacterSprite == null) boxCharacterSprite = Resources.Load<Sprite>("FigmaUI/Box Karakter Ngomong");
+                        Sprite targetBox = hasHead ? (boxCharacterSprite ?? boxNormalSprite) : (boxNormalSprite ?? boxCharacterSprite);
+                        if (targetBox != null) cardBorderImage.sprite = targetBox;
                         cardBorderImage.color = (cardBorderImage.sprite != null) ? Color.white : new Color(0.88f, 0.48f, 0.48f, 1f);
+                    }
                     if (cardFillImage != null)
                         cardFillImage.color = (cardBorderImage != null && cardBorderImage.sprite != null) ? Color.clear : Color.white;
 
@@ -783,6 +806,11 @@ namespace CARE.UI
                 {
                     return agotiStage3Tone;
                 }
+            }
+
+            if (line.backgroundKey == "color_maroon")
+            {
+                return null; // Black/maroon cutscene menggunakan typing keyboard SFX
             }
 
             bool isMC = speaker.Contains("PENJELAJAH") || portrait.StartsWith("penjelajah");
