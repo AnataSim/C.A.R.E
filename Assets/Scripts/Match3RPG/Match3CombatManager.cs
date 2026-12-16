@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -625,6 +625,26 @@ namespace CARE.Gameplay
                     {
                         combatBg.sprite = stageBg;
                         combatBg.color = Color.white;
+                    Transform pauseBtnT = combatPanel.transform.Find("BtnPauseCombat");
+                    if (pauseBtnT != null)
+                    {
+                        Image pImg = pauseBtnT.GetComponent<Image>();
+                        if (pImg != null)
+                        {
+                            if (stage == 3)
+                            {
+                                pImg.sprite = null;
+                                pImg.color = Color.clear;
+                            }
+                            else
+                            {
+                                Sprite pSp = Resources.Load<Sprite>("FigmaUI/Tombol Pause");
+                                pImg.sprite = pSp;
+                                pImg.preserveAspect = true;
+                                pImg.color = (pSp != null) ? Color.white : Color.clear;
+                            }
+                        }
+                    }
                     }
                 }
             }

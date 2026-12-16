@@ -108,6 +108,7 @@ namespace CARE.UI
                 return;
             }
             Instance = this;
+            if (narratorMcTone == null) narratorMcTone = Resources.Load<AudioClip>("Audio/tone/boyfriendText");
 
             // Audio source for clicks / SFX
             if (audioSource == null)
@@ -783,7 +784,12 @@ namespace CARE.UI
                 }
             }
 
-            // Karakter lain (Penjelajah / Narator / UI) tidak menggunakan tone suara looping (hanya ketikan halus agar hening dan jernih)
+            bool isMC = speaker.Contains("PENJELAJAH") || portrait.StartsWith("penjelajah");
+            if (isMC)
+            {
+                return narratorMcTone;
+            }
+
             return null;
         }
 

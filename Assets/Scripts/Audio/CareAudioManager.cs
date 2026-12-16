@@ -37,6 +37,10 @@ namespace CARE.Audio
         [SerializeField] private AudioClip sfxHit;
         [SerializeField] private AudioClip sfxBossDefeat;
 
+        public float MasterVolume { get; private set; } = 1f;
+        public float BgmVolume { get; private set; } = 1f;
+        public float VoiceVolume { get; private set; } = 1f;
+
         private void Awake()
         {
             if (Instance != null && Instance != this)
@@ -78,6 +82,11 @@ namespace CARE.Audio
             if (bgmBattle60s == null) bgmBattle60s = Resources.Load<AudioClip>("Audio/bgm_battle_60s");
             if (bgmBattle120s == null) bgmBattle120s = Resources.Load<AudioClip>("Audio/bgm_battle_120s");
 
+            MasterVolume = PlayerPrefs.GetFloat("CARE_MASTER_VOL", 1f);
+            BgmVolume = PlayerPrefs.GetFloat("CARE_BGM_VOL", 1f);
+            VoiceVolume = PlayerPrefs.GetFloat("CARE_VOICE_VOL", 1f);
+            ApplyVolumes();
+
             if (ambForestFire == null) ambForestFire = Resources.Load<AudioClip>("Audio/amb_fire");
             if (ambTropicalMorning == null) ambTropicalMorning = Resources.Load<AudioClip>("Audio/amb_rain_birds");
 
@@ -90,6 +99,35 @@ namespace CARE.Audio
             if (sfxAnimalUnlock == null) sfxAnimalUnlock = Resources.Load<AudioClip>("Audio/sfx_badge");
             if (sfxHit == null) sfxHit = Resources.Load<AudioClip>("Audio/sfx_hit");
             if (sfxBossDefeat == null) sfxBossDefeat = Resources.Load<AudioClip>("Audio/sfx_badge");
+        }
+
+        public void SetMasterVolume(float val)
+        {
+            MasterVolume = Mathf.Clamp01(val);
+            PlayerPrefs.SetFloat("CARE_MASTER_VOL", MasterVolume);
+            ApplyVolumes();
+        }
+
+        public void SetBgmVolume(float val)
+        {
+            BgmVolume = Mathf.Clamp(val, 0f, 2f);
+            PlayerPrefs.SetFloat("CARE_BGM_VOL", BgmVolume);
+            ApplyVolumes();
+        }
+
+        public void SetVoiceVolume(float val)
+        {
+            VoiceVolume = Mathf.Clamp(val, 0f, 2f);
+            PlayerPrefs.SetFloat("CARE_VOICE_VOL", VoiceVolume);
+            ApplyVolumes();
+        }
+
+        private void ApplyVolumes()
+        {
+            AudioListener.volume = MasterVolume;
+            if (bgmSource != null) bgmSource.volume = 0.45f * BgmVolume;
+            if (ambienceSource != null) ambienceSource.volume = 0.35f * BgmVolume;
+            if (sfxSource != null) sfxSource.volume = 1f * MasterVolume;
         }
 
         public void PlayBGM(AudioClip clip, float volume = 0.8f)

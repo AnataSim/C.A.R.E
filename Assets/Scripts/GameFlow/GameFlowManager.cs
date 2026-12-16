@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using CARE.Story;
 using CARE.UI;
@@ -300,7 +300,7 @@ namespace CARE.Core
             List<DialogueLine> defeatDialogue = null;
             if (stageNumber == 1) defeatDialogue = CareStoryDatabase.BossStage1_Defeat;
             else if (stageNumber == 2) defeatDialogue = CareStoryDatabase.BossStage2_Defeat;
-            else if (stageNumber == 3) defeatDialogue = CareStoryDatabase.BossStage3_Defeat;
+            else if (stageNumber == 3) { if (CareSaveManager.Instance != null) CareSaveManager.Instance.MarkLevelCompleted(3, 1); if (CareGameBootstrap.Instance != null) { CareGameBootstrap.Instance.PlayConceptFinaleSequence(); return; } }
 
             if (DialogueManager.Instance != null && defeatDialogue != null)
             {
