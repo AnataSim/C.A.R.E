@@ -87,17 +87,25 @@ namespace CARE.Gameplay
             }
             borderImage.raycastTarget = true;
 
-            // 2. Selection Glow / Outline
+            // 2. Selection Border Only (4 thin edges, center stays 100% transparent)
             GameObject hlObj = new GameObject("Highlight", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
             hlObj.transform.SetParent(transform, false);
             RectTransform hlRT = hlObj.GetComponent<RectTransform>();
             hlRT.anchorMin = Vector2.zero;
             hlRT.anchorMax = Vector2.one;
-            hlRT.offsetMin = new Vector2(-6, -6);
-            hlRT.offsetMax = new Vector2(6, 6);
+            hlRT.offsetMin = new Vector2(-4, -4);
+            hlRT.offsetMax = new Vector2(4, 4);
             highlightImage = hlObj.GetComponent<Image>();
-            highlightImage.color = new Color(1f, 0.92f, 0.3f, 0.95f); // Glowing gold
+            highlightImage.color = Color.clear;
             highlightImage.raycastTarget = false;
+
+            Color borderCol = new Color(1f, 0.92f, 0.25f, 1f);
+            float borderThick = 4f;
+            CreateBorderEdge(hlObj.transform, "Top", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -borderThick), Vector2.zero, borderCol);
+            CreateBorderEdge(hlObj.transform, "Bottom", new Vector2(0f, 0f), new Vector2(1f, 0f), Vector2.zero, new Vector2(0f, borderThick), borderCol);
+            CreateBorderEdge(hlObj.transform, "Left", new Vector2(0f, 0f), new Vector2(0f, 1f), Vector2.zero, new Vector2(borderThick, 0f), borderCol);
+            CreateBorderEdge(hlObj.transform, "Right", new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(-borderThick, 0f), Vector2.zero, borderCol);
+
             hlObj.SetActive(false);
 
             // 3. Inner Candy Plate (Vibrant Candy Gem Body)
@@ -182,13 +190,27 @@ namespace CARE.Gameplay
 
             if (selected)
             {
-                transform.localScale = new Vector3(1.15f, 1.15f, 1f);
+                transform.localScale = new Vector3(1.08f, 1.08f, 1f);
                 transform.SetAsLastSibling();
             }
             else
             {
                 transform.localScale = Vector3.one;
             }
+        }
+
+        private static void CreateBorderEdge(Transform parent, string name, Vector2 anchorMin, Vector2 anchorMax, Vector2 offsetMin, Vector2 offsetMax, Color color)
+        {
+            GameObject edge = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            edge.transform.SetParent(parent, false);
+            RectTransform rt = edge.GetComponent<RectTransform>();
+            rt.anchorMin = anchorMin;
+            rt.anchorMax = anchorMax;
+            rt.offsetMin = offsetMin;
+            rt.offsetMax = offsetMax;
+            Image img = edge.GetComponent<Image>();
+            img.color = color;
+            img.raycastTarget = false;
         }
 
         public void MoveTo(Vector2 targetPos, float duration, Action onComplete = null)
