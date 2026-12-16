@@ -1327,7 +1327,7 @@ namespace CARE.Gameplay
 
         private IEnumerator ProcessMatchesAndCascades(List<Match3Tile> matchedTiles)
         {
-            while (matchedTiles != null && matchedTiles.Count > 0)
+            while (matchedTiles != null && matchedTiles.Count > 0 && !isEnemyDefeated && IsTimerRunning && combatPanel != null && combatPanel.activeSelf)
             {
                 if (CurrentCombo > 1)
                 {
@@ -1389,11 +1389,29 @@ namespace CARE.Gameplay
 
                 yield return new WaitForSeconds(0.26f);
 
+                if (isEnemyDefeated || !IsTimerRunning || combatPanel == null || !combatPanel.activeSelf)
+                {
+                    HideComboBanner();
+                    yield break;
+                }
+
                 // Gravity: drop tiles down with rigged spawner
                 yield return ApplyGravityRoutine();
 
+                if (isEnemyDefeated || !IsTimerRunning || combatPanel == null || !combatPanel.activeSelf)
+                {
+                    HideComboBanner();
+                    yield break;
+                }
+
                 // Check for cascading matches
                 yield return new WaitForSeconds(0.15f);
+                if (isEnemyDefeated || !IsTimerRunning || combatPanel == null || !combatPanel.activeSelf)
+                {
+                    HideComboBanner();
+                    yield break;
+                }
+
                 matchedTiles = FindAllMatches();
                 if (matchedTiles.Count > 0)
                 {
@@ -1765,12 +1783,23 @@ namespace CARE.Gameplay
 
         #region Victory & Defeat Sequences
 
+        private void ClearActiveProjectiles()
+        {
+            if (projectileLayer == null) return;
+            for (int i = projectileLayer.childCount - 1; i >= 0; i--)
+            {
+                Destroy(projectileLayer.GetChild(i).gameObject);
+            }
+        }
+
         private IEnumerator HandleVictorySequence()
         {
             isEnemyDefeated = true;
             isBossMoving = false;
             IsTimerRunning = false;
             CanPlayerMove = false;
+            HideComboBanner();
+            ClearActiveProjectiles();
 
             PlaySound(sfxBonus, 1f);
 
@@ -1838,6 +1867,8 @@ namespace CARE.Gameplay
         {
             CanPlayerMove = false;
             IsTimerRunning = false;
+            HideComboBanner();
+            ClearActiveProjectiles();
             yield return new WaitForSeconds(0.4f);
 
             if (defeatModal != null)
