@@ -29,6 +29,8 @@ namespace CARE.UI
         [SerializeField] private Sprite sawitManPortrait;
         [SerializeField] private Sprite monyetPortrait;
         [SerializeField] private Sprite harimauPortrait;
+        [SerializeField] private Sprite harimauWoundedSprite;
+        [SerializeField] private Sprite harimauSadSprite;
 
         [Header("Speech Bubble & Avatar Layout")]
         [SerializeField] private RectTransform cardBorderRT;
@@ -94,6 +96,9 @@ namespace CARE.UI
         private string fullCurrentText = "";
         private Action onCompleteCallback;
         private Coroutine typingCoroutine;
+        private GameObject pauseModal;
+
+        public bool IsPaused { get; private set; } = false;
 
         private void Awake()
         {
@@ -142,6 +147,8 @@ namespace CARE.UI
 
             if (harimauPortrait == null) harimauPortrait = Resources.Load<Sprite>("Animalia/HarimauSumateraKesakitan");
             if (harimauPortrait == null) harimauPortrait = Resources.Load<Sprite>("TemporaryAssets/Characters/harimau_terdampak");
+            if (harimauWoundedSprite == null) harimauWoundedSprite = Resources.Load<Sprite>("FigmaUI/Harimau Sumatera Kesakitan") ?? Resources.Load<Sprite>("Animalia/HarimauSumateraKesakitan");
+            if (harimauSadSprite == null) harimauSadSprite = Resources.Load<Sprite>("FigmaUI/Harimau Sumatera Sedih") ?? Resources.Load<Sprite>("Animalia/HarimauSumateraSedih");
 
             // Auto-load avatar head sprites ("ada kepala gitu")
             if (penjelajahHead == null) penjelajahHead = Resources.Load<Sprite>("FigmaUI/Kepala Karakter_neutral") ?? Resources.Load<Sprite>("FigmaUI/Kepala Karakter") ?? Resources.Load<Sprite>("Character/penjelajah_portrait_neutral");
@@ -240,12 +247,62 @@ namespace CARE.UI
         public void SkipDialogue()
         {
             Debug.Log("[DialogueManager] SkipDialogue dipanggil oleh pemain. Mengakhiri seluruh narasi.");
+            IsPaused = false;
+            if (pauseModal != null) pauseModal.SetActive(false);
             StopVoiceTone(); // Hentikan tone suara saat ini seketika
             if (skipDialogSFX != null && audioSource != null)
             {
                 audioSource.PlayOneShot(skipDialogSFX, 0.75f);
             }
             EndDialogue();
+        }
+
+        public void SetupPauseModal(GameObject modal)
+        {
+            pauseModal = modal;
+            if (pauseModal != null) pauseModal.SetActive(false);
+        }
+
+        public void TogglePause()
+        {
+            SetPaused(!IsPaused);
+        }
+
+        public void SetPaused(bool paused)
+        {
+            if (dialoguePanel == null || !dialoguePanel.activeSelf) return;
+            IsPaused = paused;
+            if (pauseModal != null) pauseModal.SetActive(IsPaused);
+
+            if (IsPaused)
+            {
+                if (voiceAudioSource != null && voiceAudioSource.isPlaying)
+                {
+                    voiceAudioSource.Pause();
+                }
+            }
+            else
+            {
+                if (isTyping && voiceAudioSource != null && voiceAudioSource.clip != null)
+                {
+                    voiceAudioSource.UnPause();
+                }
+            }
+        }
+
+        public void CancelDialogue()
+        {
+            IsPaused = false;
+            if (pauseModal != null) pauseModal.SetActive(false);
+            StopVoiceTone();
+            if (typingCoroutine != null)
+            {
+                StopCoroutine(typingCoroutine);
+                typingCoroutine = null;
+            }
+            isTyping = false;
+            onCompleteCallback = null;
+            if (dialoguePanel != null) dialoguePanel.SetActive(false);
         }
 
         public void SetupSpeechBubbleUI(
@@ -488,7 +545,17 @@ namespace CARE.UI
                     if (s != null) stageActorMC.sprite = s;
                 }
             }
-            if (stageActorAnimal != null) stageActorAnimal.gameObject.SetActive(!isMaroon && (line.stageActor == "animal" || line.stageActor == "both"));
+            if (stageActorAnimal != null)
+            {
+                stageActorAnimal.gameObject.SetActive(!isMaroon && (line.stageActor == "animal" || line.stageActor == "both"));
+                if (stageActorAnimal.gameObject.activeSelf)
+                {
+                    string lowerTxt = (line.text ?? "").ToLowerInvariant();
+                    bool useSad = lowerTxt.Contains("terganggu") || lowerTxt.Contains("berlindung") || lowerTxt.Contains("menjauh") || lowerTxt.Contains("pertolongan");
+                    Sprite tigerSp = useSad ? (harimauSadSprite ?? harimauWoundedSprite) : (harimauWoundedSprite ?? harimauSadSprite);
+                    if (tigerSp != null) stageActorAnimal.sprite = tigerSp;
+                }
+            }
             if (stageActorAnimal2 != null) stageActorAnimal2.gameObject.SetActive(!isMaroon && (line.stageActor == "both"));
 
             // Classic Full Portrait fallback if head avatar is not used
@@ -815,6 +882,11 @@ namespace CARE.UI
             string text = line != null ? line.text : "";
             for (int i = 0; i < text.Length; i++)
             {
+                while (IsPaused)
+                {
+                    yield return null;
+                }
+
                 char c = text[i];
                 if (dialogueBodyText != null)
                 {
@@ -852,6 +924,7 @@ namespace CARE.UI
 
         public void OnContinuePressed()
         {
+            if (IsPaused) return;
             if (isTyping)
             {
                 // Jika sedang mengetik, tampilkan seluruh teks sekaligus dan hentikan tone suara
@@ -872,6 +945,8 @@ namespace CARE.UI
 
         private void EndDialogue()
         {
+            IsPaused = false;
+            if (pauseModal != null) pauseModal.SetActive(false);
             StopVoiceTone();
             if (typingCoroutine != null)
             {
@@ -885,6 +960,8 @@ namespace CARE.UI
 
         private void OnDisable()
         {
+            IsPaused = false;
+            if (pauseModal != null) pauseModal.SetActive(false);
             StopVoiceTone();
             if (typingCoroutine != null)
             {
@@ -896,16 +973,23 @@ namespace CARE.UI
 
         private void Update()
         {
-            // Aksesibilitas keyboard (Spasi / Enter untuk lanjut, Escape untuk Skip)
+            // Aksesibilitas keyboard (Spasi / Enter untuk lanjut, Escape untuk Pause/Resume)
             if (dialoguePanel != null && dialoguePanel.activeSelf)
             {
-                if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return))
+                if (CARE.Core.CareGameBootstrap.Instance != null && CARE.Core.CareGameBootstrap.Instance.IsSettingsOpen())
                 {
-                    OnContinuePressed();
+                    return;
                 }
+
                 if (Input.GetKeyDown(KeyCode.Escape))
                 {
-                    SkipDialogue();
+                    TogglePause();
+                    return;
+                }
+
+                if (!IsPaused && (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return)))
+                {
+                    OnContinuePressed();
                 }
             }
         }

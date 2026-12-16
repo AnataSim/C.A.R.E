@@ -193,6 +193,10 @@ namespace CARE.Gameplay
                     {
                         if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P))
                         {
+                            if (CARE.Core.CareGameBootstrap.Instance != null && CARE.Core.CareGameBootstrap.Instance.IsSettingsOpen())
+                            {
+                                return;
+                            }
                             TogglePause();
                         }
                     }
@@ -503,7 +507,11 @@ namespace CARE.Gameplay
                 pauseMuteBtn.onClick.RemoveAllListeners();
                 pauseMuteBtn.onClick.AddListener(() =>
                 {
-                    if (CARE.Audio.CareAudioManager.Instance != null)
+                    if (CARE.Core.CareGameBootstrap.Instance != null)
+                    {
+                        CARE.Core.CareGameBootstrap.Instance.OpenSettingsModal();
+                    }
+                    else if (CARE.Audio.CareAudioManager.Instance != null)
                     {
                         CARE.Audio.CareAudioManager.Instance.ToggleMute();
                         UpdatePauseMuteText();
@@ -560,10 +568,9 @@ namespace CARE.Gameplay
 
         public void UpdatePauseMuteText()
         {
-            if (pauseMuteBtnText != null && CARE.Audio.CareAudioManager.Instance != null)
+            if (pauseMuteBtnText != null)
             {
-                bool isMuted = CARE.Audio.CareAudioManager.Instance.IsMuted;
-                pauseMuteBtnText.text = isMuted ? "🔊 SUARA: MATI (MUTE)" : "🔊 SUARA: NYALA (ON)";
+                pauseMuteBtnText.text = "Pengaturan";
             }
         }
 
@@ -1804,10 +1811,10 @@ namespace CARE.Gameplay
 
         private IEnumerator HandleTimeOutDefeat()
         {
-            yield return HandleDefeatSequence("⏱️ WAKTU HABIS!", "Waktu penyelidikan telah habis! Doctor Sawit Man berhasil melarikan diri dari sergapan tim C.A.R.E.");
+            yield return HandleDefeatSequence("WAKTU HABIS!", "Waktu penyelidikan telah habis! Doctor Sawit Man berhasil melarikan diri dari sergapan tim C.A.R.E.");
         }
 
-        private IEnumerator HandleDefeatSequence(string title = "⚠️ LANGKAH HABIS!", string desc = null)
+        private IEnumerator HandleDefeatSequence(string title = "LANGKAH HABIS!", string desc = null)
         {
             CanPlayerMove = false;
             IsTimerRunning = false;

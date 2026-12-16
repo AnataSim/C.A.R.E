@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -33,6 +33,8 @@ namespace CARE.Core
         private GameObject endingPanel;
         private GameObject encyclopediaModal;
         private GameObject misiTuntasModal;
+        private GameObject settingsModal;
+        private Text settingsMuteBtnText;
         private Image misiTuntasAnimalImg;
 
         // Title Screen Interactive Buttons
@@ -177,9 +179,17 @@ namespace CARE.Core
             // Keyboard shortcuts for smooth testing & accessibility
             if (Input.GetKeyDown(KeyCode.Escape))
             {
-                if (hiddenObjectPanel != null && hiddenObjectPanel.activeSelf)
+                if (settingsModal != null && settingsModal.activeSelf)
+                {
+                    CloseSettingsModal();
+                }
+                else if (hiddenObjectPanel != null && hiddenObjectPanel.activeSelf)
                 {
                     // Match3CombatManager handles Escape internally during active combat
+                }
+                else if (storyPanel != null && storyPanel.activeSelf)
+                {
+                    // DialogueManager handles Escape internally during story
                 }
                 else if (dossierModal != null && dossierModal.activeSelf)
                 {
@@ -366,6 +376,9 @@ namespace CARE.Core
 
             // 9b. Misi Tuntas Claim Reward Modal (Concept/frameTuntas.png)
             misiTuntasModal = BuildMisiTuntasModal(mainCanvas.transform);
+
+            // 9c. Settings & Credits Modal
+            settingsModal = BuildSettingsModal(mainCanvas.transform);
 
             // 10. Screen Fader Overlay (Fade-In / Fade-Out Transition)
             BuildScreenFader(mainCanvas.transform);
@@ -814,10 +827,79 @@ namespace CARE.Core
             Button continueBtn = cardFillObj.AddComponent<Button>();
             continueBtn.targetGraphic = cardFillImg;
 
+            // Tombol Pause di Pojok Kanan Atas pada Story (Opening & Stage 1/2/3 Intro)
+            GameObject storyPauseBtnObj = new GameObject("BtnPauseStory", typeof(RectTransform));
+            storyPauseBtnObj.transform.SetParent(panel.transform, false);
+            RectTransform spbRT = storyPauseBtnObj.GetComponent<RectTransform>();
+            spbRT.anchorMin = new Vector2(1f, 1f);
+            spbRT.anchorMax = new Vector2(1f, 1f);
+            spbRT.pivot = new Vector2(1f, 1f);
+            spbRT.anchoredPosition = new Vector2(-30f, -25f);
+            spbRT.sizeDelta = new Vector2(85f, 85f);
+
+            Image spbImg = storyPauseBtnObj.AddComponent<Image>();
+            Sprite spbSprite = Resources.Load<Sprite>("FigmaUI/Tombol Pause");
+            if (spbSprite != null)
+            {
+                spbImg.sprite = spbSprite;
+                spbImg.preserveAspect = true;
+                spbImg.color = Color.white;
+            }
+            else
+            {
+                spbImg.color = new Color(0.14f, 0.12f, 0.12f, 0.90f);
+                CreateUIText("PauseIcon", storyPauseBtnObj.transform, "||", 34, Color.white, FontStyle.Bold, Vector2.zero, new Vector2(85f, 85f));
+            }
+            spbImg.raycastTarget = true;
+            Button storyPauseBtn = storyPauseBtnObj.AddComponent<Button>();
+            storyPauseBtn.targetGraphic = spbImg;
+            storyPauseBtn.onClick.AddListener(() =>
+            {
+                if (DialogueManager.Instance != null) DialogueManager.Instance.TogglePause();
+            });
+
+            // Story Pause Modal (Pengaturan, Lanjutkan, Keluar)
+            GameObject storyPauseModal = CreateFullScreenPanel("StoryPauseModal", panel.transform, new Color(0f, 0f, 0f, 0.72f));
+            Text spTitle = CreateUIText("StoryPauseTitle", storyPauseModal.transform, "PAUSE", 68, Color.white, FontStyle.Bold, new Vector2(0f, 220f), new Vector2(500f, 95f));
+            Outline spOutline = spTitle.gameObject.AddComponent<Outline>();
+            spOutline.effectColor = Color.black;
+            spOutline.effectDistance = new Vector2(3f, -3f);
+
+            Button spBtnSettings = CreatePauseSpriteButton(storyPauseModal.transform, "BtnStoryPauseSettings", "FigmaUI/Tombol Pengaturan", "SET", "Pengaturan", new Vector2(-320f, -20f), new Color(0.08f, 0.42f, 0.82f, 1f), out _);
+            spBtnSettings.onClick.AddListener(() =>
+            {
+                OpenSettingsModal();
+            });
+
+            Button spBtnResume = CreatePauseSpriteButton(storyPauseModal.transform, "BtnStoryPauseResume", "FigmaUI/Tombol Lanjutkan", ">", "Lanjutkan", new Vector2(0f, -20f), new Color(0.08f, 0.42f, 0.82f, 1f), out _);
+            spBtnResume.onClick.AddListener(() =>
+            {
+                if (DialogueManager.Instance != null) DialogueManager.Instance.SetPaused(false);
+            });
+
+            Button spBtnQuit = CreatePauseSpriteButton(storyPauseModal.transform, "BtnStoryPauseQuit", "FigmaUI/Tombol Menyerah", "X", "Keluar", new Vector2(320f, -20f), new Color(0.85f, 0.22f, 0.22f, 1f), out _);
+            spBtnQuit.onClick.AddListener(() =>
+            {
+                if (DialogueManager.Instance != null) DialogueManager.Instance.CancelDialogue();
+                if (GameFlowManager.Instance != null)
+                {
+                    if (GameFlowManager.Instance.currentState == GameState.OpeningStory)
+                    {
+                        GameFlowManager.Instance.ShowTitleScreen();
+                    }
+                    else
+                    {
+                        GameFlowManager.Instance.OpenStageMap();
+                    }
+                }
+            });
+            storyPauseModal.SetActive(false);
+
             if (DialogueManager.Instance != null)
             {
                 DialogueManager.Instance.SetupUI(panel, speakerText, bodyText, portraitImg, continueBtn, continueIndicator.gameObject, bgImg, skipBtn);
                 DialogueManager.Instance.SetupSpeechBubbleUI(cardBorderRT, cardBorderImg, cardFillImg, headImg, null, actorMCImg, actorAnimalImg, actorAnimal2Img);
+                DialogueManager.Instance.SetupPauseModal(storyPauseModal);
             }
 
             panel.SetActive(false);
@@ -1020,6 +1102,7 @@ namespace CARE.Core
             setBtn.onClick.AddListener(() =>
             {
                 if (CareAudioManager.Instance != null) CareAudioManager.Instance.PlayItemFoundSFX();
+                OpenSettingsModal();
             });
 
             // Interactive Animal Buttons Container placed on the 3 Map Zones
@@ -1666,7 +1749,25 @@ namespace CARE.Core
 
         private void RefreshDossierTabContent()
         {
-            if (dossierSelectedLevel == 1 || dossierSelectedAnimal == "orangutan")
+            if (dossierSelectedAnimal == "harimau")
+            {
+                if (dossierDescText != null)
+                {
+                    dossierDescText.text =
+                        "Harimau Sumatera (Panthera tigris sumatrae) merupakan predator puncak endemik Pulau Sumatera yang berperan penting menjaga keseimbangan populasi satwa rimba, dan kini berstatus sangat terancam punah (Critically Endangered).\n\n" +
+                        "Kebakaran hutan dan pembukaan lahan secara masif menghancurkan hutan berkanopi lebat tempatnya berlindung dan berburu, sekaligus memicu konflik satwa dengan manusia.";
+                }
+
+                if (dossierTaxoDetailsText != null)
+                    dossierTaxoDetailsText.text = "Famili: Felidae\nGenus: Panthera\nSpesies: Panthera tigris sumatrae";
+
+                if (dossierMakananDetailsText != null)
+                    dossierMakananDetailsText.text = "Karnivora: Rusa timor, babi hutan, kancil, dan tapir.";
+
+                if (dossierHabitatDetailsText != null)
+                    dossierHabitatDetailsText.text = "Hutan hujan tropis dataran rendah hingga pegunungan dengan tutupan vegetasi lebat di Pulau Sumatera.";
+            }
+            else if (dossierSelectedAnimal == "orangutan" || dossierSelectedLevel == 1)
             {
                 if (dossierDescText != null)
                 {
@@ -1997,10 +2098,10 @@ namespace CARE.Core
             loseCardRT.sizeDelta = new Vector2(760, 480);
             loseCardRT.anchoredPosition = Vector2.zero;
 
-            Text loseTitleText = CreateUIText("LoseTitle", loseCard.transform, "âš ï¸ LANGKAH HABIS!", 34, new Color(0.95f, 0.3f, 0.3f), FontStyle.Bold, new Vector2(0, 160), new Vector2(700, 50));
+            Text loseTitleText = CreateUIText("LoseTitle", loseCard.transform, "LANGKAH HABIS!", 34, new Color(0.95f, 0.3f, 0.3f), FontStyle.Bold, new Vector2(0, 160), new Vector2(700, 50));
             Text loseDescText = CreateUIText("LoseDesc", loseCard.transform, "Doctor Sawit Man belum berhasil dipukul mundur.\nAtur kombinasi puzzle dan strategi yang lebih efektif untuk menumbangkannya!", 20, Color.white, FontStyle.Normal, new Vector2(0, 40), new Vector2(660, 120));
-            Button loseRetryBtn = CreateUIButton("BtnLoseRetry", loseCard.transform, "ðŸ”„ COBA LAGI", new Vector2(-160, -140), new Vector2(280, 60), new Color(0.72f, 0.22f, 0.22f), null);
-            Button loseExitBtn = CreateUIButton("BtnLoseExit", loseCard.transform, "ðŸ—ºï¸ PETA MISI", new Vector2(160, -140), new Vector2(260, 60), new Color(0.3f, 0.35f, 0.4f), null);
+            Button loseRetryBtn = CreateUIButton("BtnLoseRetry", loseCard.transform, "COBA LAGI", new Vector2(-160, -140), new Vector2(280, 60), new Color(0.72f, 0.22f, 0.22f), null);
+            Button loseExitBtn = CreateUIButton("BtnLoseExit", loseCard.transform, "PETA MISI", new Vector2(160, -140), new Vector2(260, 60), new Color(0.3f, 0.35f, 0.4f), null);
             loseModal.SetActive(false);
 
             // 7. Pause Modal (Concept/Pause.png: tanpa background card, hanya overlay gelap + PAUSE + 3 tombol)
@@ -2289,6 +2390,113 @@ namespace CARE.Core
 
             modal.SetActive(false);
             return modal;
+        }
+
+        private GameObject BuildSettingsModal(Transform parent)
+        {
+            GameObject modal = CreateFullScreenPanel("SettingsModal", parent, new Color(0f, 0f, 0f, 0.80f));
+
+            GameObject cardObj = CreateUIBox("SettingsCard", modal.transform, new Color(0.11f, 0.17f, 0.13f, 0.98f));
+            RectTransform cardRT = cardObj.GetComponent<RectTransform>();
+            cardRT.sizeDelta = new Vector2(920f, 620f);
+            cardRT.anchoredPosition = Vector2.zero;
+            Outline cardOutline = cardObj.AddComponent<Outline>();
+            cardOutline.effectColor = new Color(0.85f, 0.72f, 0.35f, 1f);
+            cardOutline.effectDistance = new Vector2(3f, -3f);
+
+            // Header
+            CreateUIText("SettingsTitle", cardObj.transform, "PENGATURAN & KREDIT", 34, new Color(0.95f, 0.85f, 0.35f), FontStyle.Bold, new Vector2(0f, 260f), new Vector2(760f, 50f));
+
+            // Close X Button
+            Button closeXBtn = CreateUIButton("BtnCloseSettingsX", cardObj.transform, "X", new Vector2(415f, 265f), new Vector2(48f, 48f), new Color(0.75f, 0.22f, 0.22f), CloseSettingsModal);
+
+            // Audio Section
+            CreateUIText("AudioHeader", cardObj.transform, "AUDIO PERMAINAN", 22, new Color(0.75f, 0.92f, 0.78f), FontStyle.Bold, new Vector2(0f, 195f), new Vector2(820f, 34f));
+
+            Button muteBtn = CreateUIButton("BtnSettingsMute", cardObj.transform, "SUARA: NYALA (ON)", new Vector2(0f, 142f), new Vector2(360f, 52f), new Color(0.14f, 0.48f, 0.78f), () =>
+            {
+                if (CareAudioManager.Instance != null)
+                {
+                    CareAudioManager.Instance.ToggleMute();
+                    UpdateSettingsMuteText();
+                }
+            });
+            settingsMuteBtnText = muteBtn.GetComponentInChildren<Text>();
+
+            // Credits Section
+            CreateUIText("CreditsHeader", cardObj.transform, "KREDIT ASET & SUARA (CREDITS)", 22, new Color(0.95f, 0.85f, 0.35f), FontStyle.Bold, new Vector2(0f, 75f), new Vector2(820f, 34f));
+
+            GameObject creditsBox = CreateUIBox("CreditsBox", cardObj.transform, new Color(0.06f, 0.10f, 0.08f, 0.96f));
+            RectTransform crRT = creditsBox.GetComponent<RectTransform>();
+            crRT.sizeDelta = new Vector2(830f, 255f);
+            crRT.anchoredPosition = new Vector2(0f, -75f);
+
+            // Credit 1: SFX Voice Note Doctor Sawit
+            Text cr1Title = CreateUIText("Credit1Title", creditsBox.transform, "1. SFX Voice Note Doctor Sawit", 20, Color.white, FontStyle.Bold, new Vector2(-95f, 82f), new Vector2(600f, 30f));
+            cr1Title.alignment = TextAnchor.MiddleLeft;
+            Text cr1Url = CreateUIText("Credit1Url", creditsBox.transform, "https://youtu.be/UOkkgJQ5LAk?si=bvcBM2YDvA2sRpyG", 16, new Color(0.65f, 0.88f, 1f), FontStyle.Normal, new Vector2(-95f, 54f), new Vector2(600f, 26f));
+            cr1Url.alignment = TextAnchor.MiddleLeft;
+            CreateUIButton("BtnOpenCredit1", creditsBox.transform, "BUKA", new Vector2(325f, 68f), new Vector2(110f, 40f), new Color(0.22f, 0.55f, 0.35f), () =>
+            {
+                Application.OpenURL("https://youtu.be/UOkkgJQ5LAk?si=bvcBM2YDvA2sRpyG");
+            });
+
+            // Credit 2: Sound MC Text
+            Text cr2Title = CreateUIText("Credit2Title", creditsBox.transform, "2. Sound MC Text (Voice Tone)", 20, Color.white, FontStyle.Bold, new Vector2(-95f, 2f), new Vector2(600f, 30f));
+            cr2Title.alignment = TextAnchor.MiddleLeft;
+            Text cr2Url = CreateUIText("Credit2Url", creditsBox.transform, "https://youtu.be/zKRndga-ooo?si=VGJSyUkRu3-OdIE-", 16, new Color(0.65f, 0.88f, 1f), FontStyle.Normal, new Vector2(-95f, -26f), new Vector2(600f, 26f));
+            cr2Url.alignment = TextAnchor.MiddleLeft;
+            CreateUIButton("BtnOpenCredit2", creditsBox.transform, "BUKA", new Vector2(325f, -12f), new Vector2(110f, 40f), new Color(0.22f, 0.55f, 0.35f), () =>
+            {
+                Application.OpenURL("https://youtu.be/zKRndga-ooo?si=VGJSyUkRu3-OdIE-");
+            });
+
+            // Credit 3: BGM & SFX from Pixabay
+            Text cr3Title = CreateUIText("Credit3Title", creditsBox.transform, "3. BGM & SFX (Musik & Efek Suara)", 20, Color.white, FontStyle.Bold, new Vector2(-95f, -78f), new Vector2(600f, 30f));
+            cr3Title.alignment = TextAnchor.MiddleLeft;
+            Text cr3Url = CreateUIText("Credit3Url", creditsBox.transform, "https://pixabay.com/", 16, new Color(0.65f, 0.88f, 1f), FontStyle.Normal, new Vector2(-95f, -106f), new Vector2(600f, 26f));
+            cr3Url.alignment = TextAnchor.MiddleLeft;
+            CreateUIButton("BtnOpenCredit3", creditsBox.transform, "BUKA", new Vector2(325f, -92f), new Vector2(110f, 40f), new Color(0.22f, 0.55f, 0.35f), () =>
+            {
+                Application.OpenURL("https://pixabay.com/");
+            });
+
+            // Bottom Close Button
+            CreateUIButton("BtnCloseSettings", cardObj.transform, "TUTUP", new Vector2(0f, -250f), new Vector2(240f, 52f), new Color(0.25f, 0.52f, 0.35f), CloseSettingsModal);
+
+            modal.SetActive(false);
+            return modal;
+        }
+
+        public void OpenSettingsModal()
+        {
+            if (settingsModal == null) return;
+            UpdateSettingsMuteText();
+            settingsModal.SetActive(true);
+            settingsModal.transform.SetAsLastSibling();
+            if (ScreenFader.Instance != null)
+            {
+                ScreenFader.Instance.transform.SetAsLastSibling();
+            }
+        }
+
+        public void CloseSettingsModal()
+        {
+            if (settingsModal != null) settingsModal.SetActive(false);
+        }
+
+        public bool IsSettingsOpen()
+        {
+            return settingsModal != null && settingsModal.activeSelf;
+        }
+
+        private void UpdateSettingsMuteText()
+        {
+            if (settingsMuteBtnText != null && CareAudioManager.Instance != null)
+            {
+                bool isMuted = CareAudioManager.Instance.IsMuted;
+                settingsMuteBtnText.text = isMuted ? "SUARA: MATI (MUTE)" : "SUARA: NYALA (ON)";
+            }
         }
 
         #endregion

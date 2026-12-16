@@ -53,7 +53,8 @@ namespace CARE.Data
             Instance = this;
             DontDestroyOnLoad(gameObject);
 
-            LoadGame();
+            // Hapus save file saat game dimulai agar setiap sesi mulai dari progress 0
+            ResetSaveData();
         }
 
         /// <summary>
