@@ -394,11 +394,11 @@ namespace CARE.UI
                 skipButton.gameObject.SetActive(!isMaroon);
             }
 
-            // Jika background sudah memiliki gambar Tombol Pause bawaan (background-fight-*),
+            // Jika background sudah memiliki gambar Tombol Pause bawaan (hanya background-fight-dr-sawit),
             // buat overlay BtnPauseStory transparan agar tidak menumpuk ganda.
             if (pauseButtonImage != null)
             {
-                bool hasBakedPause = !string.IsNullOrEmpty(line.backgroundKey) && line.backgroundKey.Contains("background-fight-");
+                bool hasBakedPause = !string.IsNullOrEmpty(line.backgroundKey) && line.backgroundKey.Contains("background-fight-dr-sawit");
                 pauseButtonImage.color = hasBakedPause ? Color.clear : Color.white;
             }
 

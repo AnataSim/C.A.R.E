@@ -817,7 +817,7 @@ namespace CARE.Core
             indRT.sizeDelta = new Vector2(45f, 45f);
 
             Text continueIndicator = indObj.AddComponent<Text>();
-            continueIndicator.text = "â–¶";
+            continueIndicator.text = ">";
             continueIndicator.font = gameFont;
             continueIndicator.fontSize = 32;
             continueIndicator.fontStyle = FontStyle.Bold;
