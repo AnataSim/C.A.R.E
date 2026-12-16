@@ -178,9 +178,17 @@ namespace CARE.Core
             // Keyboard shortcuts for smooth testing & accessibility
             if (Input.GetKeyDown(KeyCode.Escape))
             {
-                if (hiddenObjectPanel != null && hiddenObjectPanel.activeSelf)
+                if (IsSettingsOpen())
+                {
+                    CloseSettingsModal();
+                }
+                else if (hiddenObjectPanel != null && hiddenObjectPanel.activeSelf)
                 {
                     // Match3CombatManager handles Escape internally during active combat
+                }
+                else if (storyPanel != null && storyPanel.activeSelf)
+                {
+                    // DialogueManager handles Escape internally during story
                 }
                 else if (dossierModal != null && dossierModal.activeSelf)
                 {
@@ -820,10 +828,83 @@ namespace CARE.Core
             Button continueBtn = cardFillObj.AddComponent<Button>();
             continueBtn.targetGraphic = cardFillImg;
 
+            // Tombol Pause di Pojok Kanan Atas pada Story (Opening & Stage 1/2/3 Intro)
+            GameObject storyPauseBtnObj = new GameObject("BtnPauseStory", typeof(RectTransform));
+            storyPauseBtnObj.transform.SetParent(panel.transform, false);
+            RectTransform spbRT = storyPauseBtnObj.GetComponent<RectTransform>();
+            spbRT.anchorMin = new Vector2(1f, 1f);
+            spbRT.anchorMax = new Vector2(1f, 1f);
+            spbRT.pivot = new Vector2(1f, 1f);
+            spbRT.anchoredPosition = new Vector2(-30f, -25f);
+            spbRT.sizeDelta = new Vector2(85f, 85f);
+
+            Image spbImg = storyPauseBtnObj.AddComponent<Image>();
+            Sprite spbSprite = Resources.Load<Sprite>("FigmaUI/Tombol Pause");
+            if (spbSprite != null)
+            {
+                spbImg.sprite = spbSprite;
+                spbImg.preserveAspect = true;
+                spbImg.color = Color.white;
+            }
+            else
+            {
+                spbImg.color = new Color(0.14f, 0.12f, 0.12f, 0.90f);
+                CreateUIText("PauseIcon", storyPauseBtnObj.transform, "||", 34, Color.white, FontStyle.Bold, Vector2.zero, new Vector2(85f, 85f));
+            }
+            spbImg.raycastTarget = true;
+            Button storyPauseBtn = storyPauseBtnObj.AddComponent<Button>();
+            storyPauseBtn.targetGraphic = spbImg;
+            storyPauseBtn.onClick.AddListener(() =>
+            {
+                if (CareAudioManager.Instance != null) CareAudioManager.Instance.PlayTransitionSFX();
+                if (DialogueManager.Instance != null) DialogueManager.Instance.TogglePause();
+            });
+
+            // Story Pause Modal (Pengaturan, Lanjutkan, Keluar)
+            GameObject storyPauseModal = CreateFullScreenPanel("StoryPauseModal", panel.transform, new Color(0f, 0f, 0f, 0.72f));
+            Text spTitle = CreateUIText("StoryPauseTitle", storyPauseModal.transform, "PAUSE", 68, Color.white, FontStyle.Bold, new Vector2(0f, 220f), new Vector2(500f, 95f));
+            Outline spOutline = spTitle.gameObject.AddComponent<Outline>();
+            spOutline.effectColor = Color.black;
+            spOutline.effectDistance = new Vector2(3f, -3f);
+
+            Button spBtnSettings = CreatePauseSpriteButton(storyPauseModal.transform, "BtnStoryPauseSettings", "FigmaUI/Tombol Pengaturan", "SET", "Pengaturan", new Vector2(-320f, -20f), new Color(0.08f, 0.42f, 0.82f, 1f), out _);
+            spBtnSettings.onClick.AddListener(() =>
+            {
+                if (CareAudioManager.Instance != null) CareAudioManager.Instance.PlayTransitionSFX();
+                OpenSettingsModal();
+            });
+
+            Button spBtnResume = CreatePauseSpriteButton(storyPauseModal.transform, "BtnStoryPauseResume", "FigmaUI/Tombol Lanjutkan", ">", "Lanjutkan", new Vector2(0f, -20f), new Color(0.08f, 0.42f, 0.82f, 1f), out _);
+            spBtnResume.onClick.AddListener(() =>
+            {
+                if (CareAudioManager.Instance != null) CareAudioManager.Instance.PlayTransitionSFX();
+                if (DialogueManager.Instance != null) DialogueManager.Instance.SetPaused(false);
+            });
+
+            Button spBtnQuit = CreatePauseSpriteButton(storyPauseModal.transform, "BtnStoryPauseQuit", "FigmaUI/Tombol Menyerah", "X", "Keluar", new Vector2(320f, -20f), new Color(0.85f, 0.22f, 0.22f, 1f), out _);
+            spBtnQuit.onClick.AddListener(() =>
+            {
+                if (CareAudioManager.Instance != null) CareAudioManager.Instance.PlayTransitionSFX();
+                if (DialogueManager.Instance != null) DialogueManager.Instance.CancelDialogue();
+                if (GameFlowManager.Instance != null)
+                {
+                    if (GameFlowManager.Instance.currentState == GameState.OpeningStory)
+                    {
+                        GameFlowManager.Instance.ShowTitleScreen();
+                    }
+                    else
+                    {
+                        GameFlowManager.Instance.OpenStageMap();
+                    }
+                }
+            });
+            storyPauseModal.SetActive(false);
+
             if (DialogueManager.Instance != null)
             {
                 DialogueManager.Instance.SetupUI(panel, speakerText, bodyText, portraitImg, continueBtn, continueIndicator.gameObject, bgImg, skipBtn);
                 DialogueManager.Instance.SetupSpeechBubbleUI(cardBorderRT, cardBorderImg, cardFillImg, headImg, null, actorMCImg, actorAnimalImg, actorAnimal2Img);
+                DialogueManager.Instance.SetupPauseModal(storyPauseModal);
             }
 
             panel.SetActive(false);
@@ -1029,14 +1110,14 @@ namespace CARE.Core
             GameObject creditsPopup = CreateFullScreenPanel("CreditsPopupModal", modal.transform, new Color(0f, 0f, 0f, 0.78f));
             GameObject cpCard = CreateUIBox("CreditsCard", creditsPopup.transform, new Color(0.03f, 0.14f, 0.27f, 0.98f));
             RectTransform cpRT = cpCard.GetComponent<RectTransform>();
-            cpRT.sizeDelta = new Vector2(900f, 520f);
+            cpRT.sizeDelta = new Vector2(900f, 440f);
             cpRT.anchoredPosition = Vector2.zero;
             Outline cpOl = cpCard.AddComponent<Outline>();
-            cpOl.effectColor = new Color(0.95f, 0.78f, 0.22f, 1f);
+            cpOl.effectColor = Color.white;
             cpOl.effectDistance = new Vector2(3f, -3f);
 
-            CreateUIText("CreditsPopupTitle", cpCard.transform, "CREDITS", 38, new Color(0.95f, 0.85f, 0.30f), FontStyle.Bold, new Vector2(0f, 205f), new Vector2(700f, 52f));
-            CreateUIButton("BtnCloseCreditsX", cpCard.transform, "X", new Vector2(405f, 215f), new Vector2(48f, 48f), new Color(0.75f, 0.22f, 0.22f), () =>
+            CreateUIText("CreditsPopupTitle", cpCard.transform, "CREDITS", 38, new Color(0.95f, 0.85f, 0.30f), FontStyle.Bold, new Vector2(0f, 165f), new Vector2(700f, 52f));
+            CreateUIButton("BtnCloseCreditsX", cpCard.transform, "X", new Vector2(405f, 175f), new Vector2(48f, 48f), new Color(0.75f, 0.22f, 0.22f), () =>
             {
                 creditsPopup.SetActive(false);
             });
@@ -1044,7 +1125,7 @@ namespace CARE.Core
             GameObject cpBox = CreateUIBox("CreditsListBox", cpCard.transform, new Color(0.02f, 0.09f, 0.18f, 0.95f));
             RectTransform cpbRT = cpBox.GetComponent<RectTransform>();
             cpbRT.sizeDelta = new Vector2(820f, 280f);
-            cpbRT.anchoredPosition = new Vector2(0f, 10f);
+            cpbRT.anchoredPosition = new Vector2(0f, -25f);
 
             // Credit 1: SFX Voice Note Doctor Sawit
             Text cr1Title = CreateUIText("Credit1Title", cpBox.transform, "1. SFX Voice Note Doctor Sawit", 22, Color.white, FontStyle.Bold, new Vector2(-95f, 92f), new Vector2(590f, 32f));
@@ -1076,10 +1157,6 @@ namespace CARE.Core
                 Application.OpenURL("https://pixabay.com/");
             });
 
-            CreateUIButton("BtnCloseCredits", cpCard.transform, "TUTUP", new Vector2(0f, -190f), new Vector2(240f, 54f), new Color(0.22f, 0.55f, 0.35f), () =>
-            {
-                creditsPopup.SetActive(false);
-            });
             creditsPopup.SetActive(false);
 
             // Tombol CREDIT di bawah slider Pengaturan
@@ -2313,7 +2390,7 @@ namespace CARE.Core
             Text scoreText = CreateUIText("ScoreText", expBox.transform, "+0 EXP", 22, new Color(0.4f, 1f, 0.45f), FontStyle.Bold, new Vector2(0, -11), new Vector2(240, 30));
 
             // Exit Mission Button at the bottom of the Right Sidebar
-            Button exitMissionBtn = CreateUIButton("BtnExitMission", rightHud.transform, "â¬…ï¸ KELUAR MISI", new Vector2(0, -450), new Vector2(255, 44), new Color(0.48f, 0.2f, 0.2f), () =>
+            Button exitMissionBtn = CreateUIButton("BtnExitMission", rightHud.transform, "KELUAR MISI", new Vector2(0, -450), new Vector2(255, 44), new Color(0.48f, 0.2f, 0.2f), () =>
             {
                 if (GameFlowManager.Instance != null) GameFlowManager.Instance.OpenStageMap();
             });
@@ -2396,7 +2473,7 @@ namespace CARE.Core
 
             CreateUIText("WinTitle", winCard.transform, "ðŸŽ¯ TARGET BERHASIL DIKALAHKAN!", 32, new Color(0.95f, 0.85f, 0.3f), FontStyle.Bold, new Vector2(0, 190), new Vector2(700, 50));
             Text winStatsText = CreateUIText("WinStats", winCard.transform, "Hasil kombinasimu berhasil memukul mundur lawan!", 20, Color.white, FontStyle.Normal, new Vector2(0, 10), new Vector2(660, 220));
-            Button winContinueBtn = CreateUIButton("BtnWinContinue", winCard.transform, "LANJUTKAN MISI â–¶", new Vector2(0, -180), new Vector2(360, 65), new Color(0.18f, 0.65f, 0.32f), null);
+            Button winContinueBtn = CreateUIButton("BtnWinContinue", winCard.transform, "LANJUTKAN MISI", new Vector2(0, -180), new Vector2(360, 65), new Color(0.18f, 0.65f, 0.32f), null);
             winModal.SetActive(false);
 
             // 6. Defeat Modal
@@ -2406,10 +2483,10 @@ namespace CARE.Core
             loseCardRT.sizeDelta = new Vector2(760, 480);
             loseCardRT.anchoredPosition = Vector2.zero;
 
-            Text loseTitleText = CreateUIText("LoseTitle", loseCard.transform, "âš ï¸ LANGKAH HABIS!", 34, new Color(0.95f, 0.3f, 0.3f), FontStyle.Bold, new Vector2(0, 160), new Vector2(700, 50));
+            Text loseTitleText = CreateUIText("LoseTitle", loseCard.transform, "LANGKAH HABIS!", 34, new Color(0.95f, 0.3f, 0.3f), FontStyle.Bold, new Vector2(0, 160), new Vector2(700, 50));
             Text loseDescText = CreateUIText("LoseDesc", loseCard.transform, "Doctor Sawit Man belum berhasil dipukul mundur.\nAtur kombinasi puzzle dan strategi yang lebih efektif untuk menumbangkannya!", 20, Color.white, FontStyle.Normal, new Vector2(0, 40), new Vector2(660, 120));
-            Button loseRetryBtn = CreateUIButton("BtnLoseRetry", loseCard.transform, "ðŸ”„ COBA LAGI", new Vector2(-160, -140), new Vector2(280, 60), new Color(0.72f, 0.22f, 0.22f), null);
-            Button loseExitBtn = CreateUIButton("BtnLoseExit", loseCard.transform, "ðŸ—ºï¸ PETA MISI", new Vector2(160, -140), new Vector2(260, 60), new Color(0.3f, 0.35f, 0.4f), null);
+            Button loseRetryBtn = CreateUIButton("BtnLoseRetry", loseCard.transform, "COBA LAGI", new Vector2(-160, -140), new Vector2(280, 60), new Color(0.72f, 0.22f, 0.22f), null);
+            Button loseExitBtn = CreateUIButton("BtnLoseExit", loseCard.transform, "PETA MISI", new Vector2(160, -140), new Vector2(260, 60), new Color(0.3f, 0.35f, 0.4f), null);
             loseModal.SetActive(false);
 
             // 7. Pause Modal (Concept/Pause.png: tanpa background card, hanya overlay gelap + PAUSE + 3 tombol)
